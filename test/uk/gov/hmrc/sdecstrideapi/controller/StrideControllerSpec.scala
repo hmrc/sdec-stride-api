@@ -14,18 +14,20 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.sdecstrideapi.controllers
+package uk.gov.hmrc.sdecstrideapi.controller
 
 import com.nimbusds.jwt.JWTClaimsSet
 import org.scalatest.BeforeAndAfterAll
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
+import play.api.Play.materializer
 import play.api.http.Status
 import play.api.inject.guice.GuiceApplicationBuilder
 import play.api.test.Helpers.*
 import play.api.test.{FakeRequest, Helpers}
 import play.api.{Application, inject}
+import uk.gov.hmrc.sdecstrideapi.controller.StrideController
 import uk.gov.hmrc.sdecstrideapi.infrastructure.TokenValidator
 
 import java.time.Clock
@@ -46,7 +48,6 @@ class StrideControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPer
 
   override def fakeApplication(): Application =
     new GuiceApplicationBuilder()
-      .disable[uk.gov.hmrc.sdecstrideapi.Module]
       .overrides(
         inject.bind[TokenValidator].toInstance(stubTokenValidator),
         inject.bind[Clock].toInstance(Clock.systemDefaultZone())
