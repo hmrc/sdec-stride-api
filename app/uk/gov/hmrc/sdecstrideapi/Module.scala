@@ -16,21 +16,23 @@
 
 package uk.gov.hmrc.sdecstrideapi
 
-import play.api.inject.{Binding, Module as AppModule}
-import play.api.{Configuration, Environment}
+import com.google.inject.AbstractModule
+import uk.gov.hmrc.sdecstrideapi.config.{AppConfig, AppConfigAlgebra}
+import uk.gov.hmrc.sdecstrideapi.connector.{IpaasClient, IpaasClientAlgebra, IpaasConnector, IpaasConnectorAlgebra}
 import uk.gov.hmrc.sdecstrideapi.infrastructure.{JwtValidator, TokenValidator}
+import uk.gov.hmrc.sdecstrideapi.service.{IpaasService, IpaasServiceAlgebra}
 
 import java.time.Clock
 
-class Module extends AppModule {
+class Module extends AbstractModule {
 
-  override def bindings(
-    environment:   Environment,
-    configuration: Configuration
-  ): Seq[Binding[_]] =
-
-    bind[Clock].toInstance(Clock.systemDefaultZone) ::
-      bind[TokenValidator].to[JwtValidator] ::
-      Nil
+  override def configure(): Unit = {
+    bind(classOf[AppConfigAlgebra]).to(classOf[AppConfig]).asEagerSingleton()
+    bind(classOf[Clock]).toInstance(Clock.systemDefaultZone)
+    bind(classOf[TokenValidator]).to(classOf[JwtValidator])
+    bind(classOf[IpaasServiceAlgebra]).to(classOf[IpaasService])
+    bind(classOf[IpaasConnectorAlgebra]).to(classOf[IpaasConnector])
+    bind(classOf[IpaasClientAlgebra]).to(classOf[IpaasClient])
+  }
 
 }

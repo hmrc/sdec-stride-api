@@ -17,8 +17,9 @@
 package uk.gov.hmrc.sdecstrideapi.infrastructure
 
 import com.nimbusds.jwt.JWTClaimsSet
-import play.api.libs.json.Json
+import play.api.libs.json.{JsValue, Json}
 import play.api.mvc.*
+import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.Future
@@ -29,26 +30,28 @@ class AuthenticatedActionBuilder @Inject() (
   jwtValidator: TokenValidator
 ) extends AbstractController(cc) {
 
-  def async(
-    block: AuthenticatedRequest[AnyContent] => Future[Result]
-  ): Action[AnyContent] =
-    Action.async(cc.parsers.default) { request =>
-      validateRequest(request) match {
-        case Left(error) =>
-          Future.successful(error)
+  def asyncWithoutBody(
+    block: AuthenticatedRequest[Unit] => Future[Result]
+  ): Action[Unit] =
+    authenticated(cc.parsers.empty)(block)
 
-        case Right(claims) =>
-          block(
-            new AuthenticatedRequest(
-              claims,
-              request
-            )
-          )
+  def async(
+    block: AuthenticatedRequest[JsValue] => Future[Result]
+  ): Action[JsValue] =
+    authenticated(cc.parsers.tolerantJson)(block)
+
+  private def authenticated[A](parser: BodyParser[A])(
+    block: AuthenticatedRequest[A] => Future[Result]
+  ): Action[A] =
+    Action.async(parser) { request =>
+      validateRequest(request) match {
+        case Left(error)   => Future.successful(error)
+        case Right(claims) => block(new AuthenticatedRequest(claims, request))
       }
     }
 
   private def validateRequest(
-    request: Request[AnyContent]
+    request: RequestHeader
   ): Either[Result, JWTClaimsSet] =
     for {
       token  <- extractToken(request)
@@ -58,15 +61,15 @@ class AuthenticatedActionBuilder @Inject() (
                   .left
                   .map { _ =>
                     Unauthorized(
-                      Json.obj("message" -> "Invalid bearer token")
+                      Json.toJson(SdecErrorResponse("Invalid bearer token"))
                     )
                   }
     } yield claims
 
   private def extractToken(
-    request: Request[AnyContent]
+    requestHeader: RequestHeader
   ): Either[Result, String] =
-    request.headers
+    requestHeader.headers
       .get("Authorization")
       .map(_.stripPrefix("Bearer ").trim)
       .filter(_.nonEmpty)

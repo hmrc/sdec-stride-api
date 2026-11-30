@@ -44,7 +44,6 @@ class HealthEndpointIntegrationSpec
 
   override def fakeApplication(): Application =
     GuiceApplicationBuilder()
-      .disable[uk.gov.hmrc.sdecstrideapi.Module]
       .overrides(
         play.api.inject.bind[Clock].toInstance(Clock.systemDefaultZone()),
         play.api.inject

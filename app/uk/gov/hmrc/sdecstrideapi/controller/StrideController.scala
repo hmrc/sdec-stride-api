@@ -14,9 +14,8 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.sdecstrideapi.controllers
-
-import play.api.mvc.{Action, AnyContent, ControllerComponents}
+package uk.gov.hmrc.sdecstrideapi.controller
+import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 
@@ -29,8 +28,8 @@ class StrideController @Inject() (
   authAction: AuthenticatedActionBuilder
 ) extends BackendController(cc) {
 
-  def getStrideUser: Action[AnyContent] =
-    authAction.async { _ =>
+  def getStrideUser: Action[Unit] =
+    authAction.asyncWithoutBody { _ =>
       Future.successful(Ok(s"Hello customer"))
     }
 
