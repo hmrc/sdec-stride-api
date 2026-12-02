@@ -3,4 +3,4 @@
 GET        /get                            uk.gov.hmrc.sdecstrideapi.controller.StrideController.getStrideUser
 GET        /thread/:threadReference        uk.gov.hmrc.sdecstrideapi.controller.ThreadController.getThread(threadReference: String)
 
-PUT        /staff                          uk.gov.hmrc.sdecstrideapi.controller.StaffController.putStaffAccessDetails
+PUT        /staff                          uk.gov.hmrc.sdecstrideapi.controller.StaffAccessController.putStaffAccessDetails

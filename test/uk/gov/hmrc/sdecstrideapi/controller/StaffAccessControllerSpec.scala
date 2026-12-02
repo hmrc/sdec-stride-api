@@ -36,7 +36,7 @@ import uk.gov.hmrc.sdecstrideapi.service.StaffAccessServiceAlgebra
 
 import scala.concurrent.Future
 
-class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite with BeforeAndAfterAll {
+class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite with BeforeAndAfterAll {
 
   given system: ActorSystem = ActorSystem("test-system")
 
@@ -52,7 +52,7 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
         Future.successful(ThreadFixtures.ipaasStaffAccessFound)
     }
 
-  private val controller = new StaffController(cc, successStaffAccessService)
+  private val controller = new StaffAccessController(cc, successStaffAccessService)
 
   val validStaffAccessDetailsJson: JsObject = Json.obj(
     "pid"          -> "123456",
@@ -168,12 +168,12 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
       val failingStaffAccessService: StaffAccessServiceAlgebra =
         new StaffAccessServiceAlgebra {
           override def putStaffAccessDetails(staffAccessDetails: StaffAccessDetails)(using
-                                                                                     hc: HeaderCarrier
+            hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
             Future.successful(ThreadFixtures.ipaasServerError)
         }
 
-      val controller = new StaffController(cc, failingStaffAccessService)
+      val controller = new StaffAccessController(cc, failingStaffAccessService)
 
       val request =
         FakeRequest("PUT", "/staff")

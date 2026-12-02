@@ -29,7 +29,7 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.Future
 
 @Singleton()
-class StaffController @Inject() (
+class StaffAccessController @Inject() (
   cc:                 ControllerComponents,
   staffAccessService: StaffAccessServiceAlgebra
 ) extends BackendController(cc) {
