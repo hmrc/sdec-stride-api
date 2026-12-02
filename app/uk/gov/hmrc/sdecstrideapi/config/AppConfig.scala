@@ -26,6 +26,8 @@ trait AppConfigAlgebra {
 
   def iPaasGetThreadDetailsBaseUrl: String
 
+  def iPaasPutStaffAccessBaseUrl: String
+
   def jwtConfig: GovOneJwtConfig
 }
 
@@ -36,8 +38,13 @@ class AppConfig @Inject() (config: ServicesConfig) extends AppConfigAlgebra {
 
   private lazy val ipaasGetThreadDetailsBaseUrl: String = config.baseUrl(serviceName = "ipaas.getThreadDetails")
 
+  private lazy val ipaasPutStaffAccessUrl: String = config.baseUrl(serviceName = "ipaas.putStaffAccess")
+
   override def iPaasGetThreadDetailsBaseUrl: String =
     ipaasGetThreadDetailsBaseUrl + config.getConfString("ipaas.getThreadDetails.path", "")
+
+  override def iPaasPutStaffAccessBaseUrl: String =
+    ipaasPutStaffAccessUrl + config.getConfString("ipaas.putStaffAccess.path", "")
 
   lazy val jwtConfig: GovOneJwtConfig =
     GovOneJwtConfig(

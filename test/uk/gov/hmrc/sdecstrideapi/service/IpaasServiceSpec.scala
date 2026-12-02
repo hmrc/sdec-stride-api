@@ -21,7 +21,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 
 import scala.concurrent.Future
 
@@ -35,6 +35,11 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
+
+    override def putStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to putStaffAccess method")
   }
 
   val underTest = new IpaasService(ipaasConnector)
