@@ -20,9 +20,8 @@ import play.api.libs.json.JsValue
 import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
-import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessDetails
-import uk.gov.hmrc.sdecstrideapi.service.StaffAccessService
+import uk.gov.hmrc.sdecstrideapi.service.StaffAccessServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.*
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.*
 
@@ -32,18 +31,17 @@ import scala.concurrent.Future
 @Singleton()
 class StaffController @Inject() (
   cc:                 ControllerComponents,
-  authAction:         AuthenticatedActionBuilder,
-  staffAccessService: StaffAccessService
+  staffAccessService: StaffAccessServiceAlgebra
 ) extends BackendController(cc) {
 
-  def getStrideUser: Action[JsValue] =
+  def putStaffAccessDetails: Action[JsValue] =
     Action.async(cc.parsers.json) { request =>
       given HeaderCarrier = hc(request)
 
       request.bodyAs[StaffAccessDetails] match {
         case Right(staffAccessRequest) =>
           staffAccessService
-            .putStaffAccess(staffAccessRequest)
+            .putStaffAccessDetails(staffAccessRequest)
             .withResponseHandling()
         case Left(errorMessage) =>
           Future.successful(BadRequest(s"Malformed file metadata body: $errorMessage"))

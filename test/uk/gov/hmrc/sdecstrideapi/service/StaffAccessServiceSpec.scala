@@ -45,7 +45,7 @@ class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures
 
   val underTest = new StaffAccessService(strideConnector)
 
-  "putStaffAccess" must {
+  "putStaffAccessDetails" must {
     "facilitate a call to IPaas to add/update the Staff Access details" in {
 
       val strideValidationRequest = StaffAccessDetails(
@@ -56,7 +56,7 @@ class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures
         allRoles = "User,Admin"
       )
 
-      underTest.putStaffAccess(strideValidationRequest).futureValue mustBe Right(strideResponse)
+      underTest.putStaffAccessDetails(strideValidationRequest).futureValue mustBe Right(strideResponse)
     }
   }
 }

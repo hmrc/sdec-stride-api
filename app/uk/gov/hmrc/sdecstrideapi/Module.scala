@@ -20,7 +20,7 @@ import com.google.inject.AbstractModule
 import uk.gov.hmrc.sdecstrideapi.config.{AppConfig, AppConfigAlgebra}
 import uk.gov.hmrc.sdecstrideapi.connector.{IpaasClient, IpaasClientAlgebra, IpaasConnector, IpaasConnectorAlgebra}
 import uk.gov.hmrc.sdecstrideapi.infrastructure.{JwtValidator, TokenValidator}
-import uk.gov.hmrc.sdecstrideapi.service.{IpaasService, IpaasServiceAlgebra}
+import uk.gov.hmrc.sdecstrideapi.service.{IpaasService, IpaasServiceAlgebra, StaffAccessService, StaffAccessServiceAlgebra}
 
 import java.time.Clock
 
@@ -33,6 +33,7 @@ class Module extends AbstractModule {
     bind(classOf[IpaasServiceAlgebra]).to(classOf[IpaasService])
     bind(classOf[IpaasConnectorAlgebra]).to(classOf[IpaasConnector])
     bind(classOf[IpaasClientAlgebra]).to(classOf[IpaasClient])
+    bind(classOf[StaffAccessServiceAlgebra]).to(classOf[StaffAccessService])
   }
 
 }
