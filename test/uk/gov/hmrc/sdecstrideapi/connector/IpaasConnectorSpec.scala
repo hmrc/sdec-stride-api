@@ -43,10 +43,10 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
       GovOneJwtConfig("abc", "def", URI.create("http://localhost:3000/jwks").toURL)
   }
 
-  implicit val ec: ExecutionContextExecutorService =
+  given ExecutionContextExecutorService =
     ExecutionContext.fromExecutorService(Executors.newSingleThreadExecutor())
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+  given HeaderCarrier = HeaderCarrier()
 
   private val successResponse = HttpResponse(204)
 

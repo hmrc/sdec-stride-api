@@ -28,6 +28,6 @@ final case class StaffAccessDetails(
 
 object StaffAccessDetails {
 
-  implicit val format: OFormat[StaffAccessDetails] = Json.format[StaffAccessDetails]
+  given OFormat[StaffAccessDetails] = Json.format[StaffAccessDetails]
 
 }
