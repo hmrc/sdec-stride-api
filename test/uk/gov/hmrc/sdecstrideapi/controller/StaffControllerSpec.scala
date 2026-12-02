@@ -24,6 +24,7 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.http.Status
+import play.api.libs.json.JsObject
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
@@ -34,7 +35,6 @@ import uk.gov.hmrc.sdecstrideapi.model.StaffAccessDetails
 import uk.gov.hmrc.sdecstrideapi.service.StaffAccessServiceAlgebra
 
 import scala.concurrent.Future
-import play.api.libs.json.JsObject
 
 class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite with BeforeAndAfterAll {
 
@@ -162,6 +162,27 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
       val result = call(controller.putStaffAccessDetails, request)
 
       status(result) mustBe Status.BAD_REQUEST
+    }
+
+    "return 500 if call to Ipaas returns a failure " in {
+      val failingStaffAccessService: StaffAccessServiceAlgebra =
+        new StaffAccessServiceAlgebra {
+          override def putStaffAccessDetails(staffAccessDetails: StaffAccessDetails)(using
+                                                                                     hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+            Future.successful(ThreadFixtures.ipaasServerError)
+        }
+
+      val controller = new StaffController(cc, failingStaffAccessService)
+
+      val request =
+        FakeRequest("PUT", "/staff")
+          .withHeaders("Content-Type" -> "application/json")
+          .withJsonBody(validStaffAccessDetailsJson)
+
+      val result = call(controller.putStaffAccessDetails, request)
+
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
     }
   }
 }

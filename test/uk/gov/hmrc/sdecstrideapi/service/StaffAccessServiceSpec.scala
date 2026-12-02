@@ -29,9 +29,9 @@ class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures
 
   given HeaderCarrier = HeaderCarrier()
 
-  private val strideResponse = HttpResponse(200)
+  private val ipaasResponse = HttpResponse(200)
 
-  private val strideConnector = new IpaasConnectorAlgebra {
+  private val ipaasConnector = new IpaasConnectorAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
@@ -39,16 +39,16 @@ class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures
 
     override def putStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(strideResponse))
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
   }
 
-  val underTest = new StaffAccessService(strideConnector)
+  val underTest = new StaffAccessService(ipaasConnector)
 
   "putStaffAccessDetails" must {
     "facilitate a call to IPaas to add/update the Staff Access details" in {
 
-      val strideValidationRequest = StaffAccessDetails(
+      val staffAccessDetails = StaffAccessDetails(
         pid = "12345678",
         fullName = "Test User",
         emailAddress = "test.user@example.com",
@@ -56,7 +56,7 @@ class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures
         allRoles = "User,Admin"
       )
 
-      underTest.putStaffAccessDetails(strideValidationRequest).futureValue mustBe Right(strideResponse)
+      underTest.putStaffAccessDetails(staffAccessDetails).futureValue mustBe Right(ipaasResponse)
     }
   }
 }

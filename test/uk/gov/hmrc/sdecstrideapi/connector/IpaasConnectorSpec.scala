@@ -66,7 +66,7 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("unexpected call to get method")
   }
 
-  "IpaasConnector" must {
+  "getThreadDetails" must {
 
     "facilitate a call to Ipaas to get thread details" in {
       val ipaasClientAlgebra = new IpaasClientAlgebra {
@@ -117,6 +117,9 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
         case Right(httpResponse)         => httpResponse.status mustBe 500
       }
     }
+  }
+
+  "putStaffAccess" must {
 
     "facilitate a call to IPaas to add/update Staff Access details" in {
       val ipaasClientAlgebra = new IpaasClientAlgebra {

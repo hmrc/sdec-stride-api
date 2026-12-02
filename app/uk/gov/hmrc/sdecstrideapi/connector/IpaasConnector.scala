@@ -55,7 +55,7 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppC
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
-    val path = s"${appConfig.iPaasGetThreadDetailsBaseUrl}/api/v1/staff"
+    val path = s"${appConfig.iPaasPutStaffAccessBaseUrl}/api/v1/staff"
     ipaaSClient.put(s"$path", staffAccessDetails).recover { e =>
       logger.error(e.getMessage)
       Right(HttpResponse(500))
