@@ -26,7 +26,9 @@ import org.scalatest.{BeforeAndAfterAll, BeforeAndAfterEach, Suite}
 trait WireMockHelper extends BeforeAndAfterAll with BeforeAndAfterEach {
   this: Suite =>
 
-  protected val server: WireMockServer = new WireMockServer(wireMockConfig().dynamicPort())
+  val portNumber: Int
+
+  protected val server: WireMockServer = new WireMockServer(wireMockConfig().port(portNumber))
 
   override protected def beforeAll(): Unit = {
     server.start()

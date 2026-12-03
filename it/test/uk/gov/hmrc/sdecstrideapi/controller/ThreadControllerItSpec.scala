@@ -38,6 +38,8 @@ import scala.util.{Success, Try}
 
 class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelper {
 
+  override val portNumber: Int = 4999
+
   private val jwtValidator = new TokenValidator {
     override def validate(token: String): Try[JWTClaimsSet] = {
 
@@ -57,10 +59,10 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
         play.api.inject.bind[TokenValidator].to(jwtValidator)
       )
       .configure(
-        "microservice.services.ipaas.getThreadDetails.port" -> server.port,
-        "microservice.services.auth.port"                   -> server.port,
-        "govOne.jwt.issuer"                                 -> s"http://localhost:${server.port}/",
-        "govOne.jwt.jwksUrl"                                -> s"http://localhost:${server.port}/.well-known/jwks.json"
+        "microservice.services.ipaas.base-url" -> s"http://localhost:${server.port}/sdec-ipaas-stub",
+        "microservice.services.auth.port"      -> server.port,
+        "govOne.jwt.issuer"                    -> s"http://localhost:${server.port}/",
+        "govOne.jwt.jwksUrl"                   -> s"http://localhost:${server.port}/.well-known/jwks.json"
       )
       .build()
 
@@ -86,7 +88,6 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
           .withHeaders("Authorization" -> "Bearer token")
 
       val result: Future[Result] = route(app, request).get
-
 
       status(result) mustBe Status.OK
       contentAsJson(result) mustBe threadDetails
@@ -143,7 +144,7 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       )
 
       val request =
-        FakeRequest("GET", s"/thread/$threadReference")
+        FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/$threadReference")
           .withHeaders("Authorization" -> "Bearer token")
 
       val result: Future[Result] = route(app, request).get
@@ -160,5 +161,4 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Bearer token not supplied"))
     }
   }
-
 }
