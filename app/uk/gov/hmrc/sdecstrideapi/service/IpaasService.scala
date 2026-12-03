@@ -25,25 +25,24 @@ import scala.concurrent.Future
 
 trait IpaasServiceAlgebra {
   def getThreadDetails(threadReference: ThreadReference)(using
-                                                         hc: HeaderCarrier
+    hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
-  def postCreateThreadRequest(createThreadRequest: CreateThreadRequest)(using
-                                                                        hc: HeaderCarrier
+  def createThread(createThreadRequest: CreateThreadRequest)(using
+    hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 
-class IpaasService @Inject(ipaasConnector: IpaasConnectorAlgebra) extends IpaasServiceAlgebra {
+class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends IpaasServiceAlgebra {
   def getThreadDetails(
-                        threadReference: ThreadReference
-                      )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+    threadReference: ThreadReference
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
 
     ipaasConnector.getThreadDetails(threadReference)
 
-  def postCreateThreadRequest(
-                               createThreadRequest: CreateThreadRequest
+  def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
 
-                             )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-
-    ipaasConnector.postCreateThread(createThreadRequest)
+    ipaasConnector.createThread(createThreadRequest)
 }

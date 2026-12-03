@@ -47,11 +47,11 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class ThreadController @Inject()(
-                                  cc: ControllerComponents,
-                                  authAction: AuthenticatedActionBuilder,
-                                  ipaasService: IpaasServiceAlgebra
-                                ) extends BackendController(cc) {
+class ThreadController @Inject() (
+  cc:           ControllerComponents,
+  authAction:   AuthenticatedActionBuilder,
+  ipaasService: IpaasServiceAlgebra
+) extends BackendController(cc) {
 
   private val logger = new RequestAwareLogger(this.getClass)
 
@@ -76,14 +76,13 @@ class ThreadController @Inject()(
       }
     }
 
-
-  def postCreateThread(threadReference: String): Action[JsValue] =
+  def createThread: Action[JsValue] =
     authAction.async { request =>
       given HeaderCarrier = hc(request)
 
       request.bodyAs[CreateThreadRequest] match {
         case Right(createThreadRequest) =>
-          ipaasService.postCreateThreadRequest(createThreadRequest).flatMap {
+          ipaasService.createThread(createThreadRequest).flatMap {
             case Left(upstreamError) if upstreamError.statusCode == NOT_FOUND =>
               Future.successful(NotFound(Json.toJson(SdecErrorResponse("Thread not found"))))
             case response =>

@@ -29,9 +29,9 @@ trait IpaasConnectorAlgebra {
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
-  def postCreateThread(
-                        createThreadRequest: CreateThreadRequest
-                      )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+  def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppConfigAlgebra)(using
   ec: ExecutionContext
@@ -50,9 +50,9 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppC
     }
   }
 
-  def postCreateThread(
-                        createThreadRequest: CreateThreadRequest
-                      )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+  def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
     val path = s"${appConfig.iPaasGetThreadDetailsBaseUrl}/api/v1/thread"
     ipaaSClient.post(s"$path", createThreadRequest).recover { e =>

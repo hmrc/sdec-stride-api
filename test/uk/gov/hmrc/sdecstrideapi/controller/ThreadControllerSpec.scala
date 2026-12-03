@@ -17,6 +17,8 @@
 package uk.gov.hmrc.sdecstrideapi.controller
 
 import com.nimbusds.jwt.JWTClaimsSet
+import org.apache.pekko.actor.ActorSystem
+import org.apache.pekko.stream.Materializer
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.http.Status
@@ -26,7 +28,7 @@ import play.api.test.Helpers.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
-import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, SdecErrorResponse, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import java.util.Date
@@ -34,6 +36,10 @@ import scala.concurrent.Future
 import scala.util.{Success, Try}
 
 class ThreadControllerSpec extends AnyWordSpec with Matchers {
+
+  given system: ActorSystem = ActorSystem("test-system")
+
+  given Materializer = Materializer(system)
 
   private lazy val cc = stubControllerComponents()
 
@@ -60,6 +66,10 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasFound)
+
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasFound)
   }
 
   private val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -67,10 +77,18 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
 
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
+
   }
 
   private val ipaasServiceFailing: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
+
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
   }
@@ -129,6 +147,43 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
 
       status(result) mustBe Status.UNAUTHORIZED
     }
+  }
+
+  "POST /api/v1/thread" must {
+    val path          = s"/api/v1/thread"
+    val validJsonBody = Json.toJson(CreateThreadRequest("PID1", "TEAM1"))
+    val request       = FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(validJsonBody)
+
+    "return 200 with the thread details when IPaaS finds the thread" in {
+      val result = controller.createThread(request)
+
+      status(result) mustBe Status.OK
+      contentAsJson(result) mustBe ThreadFixtures.threadDetails
+    }
+
+    "return 404 when IPaaS does not find the thread" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceNotFound)
+
+      val result = controller.createThread(request)
+
+      status(result) mustBe Status.NOT_FOUND
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Thread not found"))
+    }
+
+    "return 500 when IPaaS fails" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceFailing)
+
+      val result = controller.createThread(request)
+
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
+    }
+
+    "return 401 when no bearer token is sent" in {
+      val result = controller.createThread(FakeRequest("GET", path).withBody(validJsonBody))
+
+      status(result) mustBe Status.UNAUTHORIZED
+    }
+
   }
 
 }

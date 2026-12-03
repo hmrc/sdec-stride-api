@@ -21,7 +21,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, ThreadReference}
 
 import scala.concurrent.Future
 
@@ -35,6 +35,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
+
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
   }
 
   val underTest = new IpaasService(ipaasConnector)
@@ -45,6 +49,15 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
       val threadReference = ThreadReference("THREAD123456AA")
 
       underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
+    }
+  }
+
+  "postCreateThread" must {
+    "facilitate a call to Ipaas to create a new thread" in {
+
+      val threadReference = CreateThreadRequest("pid1", "team1")
+
+      underTest.createThread(threadReference).futureValue mustBe Right(ipaasResponse)
     }
   }
 
