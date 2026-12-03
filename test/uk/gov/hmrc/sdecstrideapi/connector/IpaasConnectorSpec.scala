@@ -112,7 +112,7 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
     }
   }
 
-  "putStaffAccess" must {
+  "createOrUpdateStaffAccess" must {
 
     "facilitate a call to IPaas to add/update Staff Access details" in {
       val ipaasClientAlgebra = new IpaasClientAlgebra {
@@ -140,7 +140,7 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
         allRoles = List(SDEC_VCSO_FileExchange_User)
       )
 
-      underTest.putStaffAccess(staffAccessPutRequest).futureValue mustBe Right(successResponse)
+      underTest.createOrUpdateStaffAccess(staffAccessPutRequest).futureValue mustBe Right(successResponse)
     }
 
     "return a 500 if a call to Stride API to post validate access fails" in {
@@ -170,7 +170,7 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
         allRoles = List(SDEC_VCSO_FileExchange_User)
       )
 
-      inside(underTest.putStaffAccess(strideValidationRequest).futureValue) {
+      inside(underTest.createOrUpdateStaffAccess(strideValidationRequest).futureValue) {
         case Left(upstreamErrorResponse) => fail(s"expected Right but got Left($upstreamErrorResponse)")
         case Right(httpResponse)         => httpResponse.status mustBe 500
       }

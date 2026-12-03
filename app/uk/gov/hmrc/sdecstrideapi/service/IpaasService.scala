@@ -18,7 +18,7 @@ package uk.gov.hmrc.sdecstrideapi.service
 
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 
 import javax.inject.Inject
 import scala.concurrent.Future
@@ -27,12 +27,21 @@ trait IpaasServiceAlgebra {
   def getThreadDetails(threadReference: ThreadReference)(using
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
+  def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+    hc: HeaderCarrier
+  ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 
 class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends IpaasServiceAlgebra {
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-
     ipaasConnector.getThreadDetails(threadReference)
+
+  def createOrUpdateStaffAccess(
+    staffAccessDetails: StaffAccessDetails
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+
+    ipaasConnector.createOrUpdateStaffAccess(staffAccessDetails)
 }

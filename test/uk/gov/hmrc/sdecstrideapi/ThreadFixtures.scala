@@ -32,6 +32,7 @@ object ThreadFixtures {
   val ipaasThreadDetailsFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
     HttpResponse(200, threadDetails.toString)
   )
+
   val ipaasStaffAccessFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
     HttpResponse(200, threadDetails.toString)
   )

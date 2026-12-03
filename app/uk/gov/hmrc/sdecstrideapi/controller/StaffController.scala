@@ -22,7 +22,7 @@ import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessDetails
-import uk.gov.hmrc.sdecstrideapi.service.StaffServiceAlgebra
+import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.*
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.*
 
@@ -31,19 +31,19 @@ import scala.concurrent.Future
 
 @Singleton()
 class StaffController @Inject() (
-  cc:                 ControllerComponents,
-  authAction:         AuthenticatedActionBuilder,
-  staffAccessService: StaffServiceAlgebra
+  cc:           ControllerComponents,
+  authAction:   AuthenticatedActionBuilder,
+  ipaasService: IpaasServiceAlgebra
 ) extends BackendController(cc) {
 
-  def putStaffAccessDetails: Action[JsValue] =
+  def createOrUpdateStaffAccess: Action[JsValue] =
     authAction.async { request =>
       given HeaderCarrier = hc(request)
 
       request.bodyAs[StaffAccessDetails] match {
         case Right(staffAccessRequest) =>
-          staffAccessService
-            .putStaffAccessDetails(staffAccessRequest)
+          ipaasService
+            .createOrUpdateStaffAccess(staffAccessRequest)
             .withResponseHandling()
         case Left(errorMessage) =>
           Future.successful(BadRequest(s"Malformed file metadata body: $errorMessage"))
