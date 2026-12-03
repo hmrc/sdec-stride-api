@@ -47,11 +47,11 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class ThreadController @Inject() (
-  cc:           ControllerComponents,
-  authAction:   AuthenticatedActionBuilder,
-  ipaasService: IpaasServiceAlgebra
-) extends BackendController(cc) {
+class ThreadController @Inject()(
+                                  cc: ControllerComponents,
+                                  authAction: AuthenticatedActionBuilder,
+                                  ipaasService: IpaasServiceAlgebra
+                                ) extends BackendController(cc) {
 
   private val logger = new RequestAwareLogger(this.getClass)
 
@@ -78,7 +78,7 @@ class ThreadController @Inject() (
 
 
   def postCreateThread(threadReference: String): Action[JsValue] =
-    authAction.async(cc.parsers.json) { request =>
+    authAction.async { request =>
       given HeaderCarrier = hc(request)
 
       request.bodyAs[CreateThreadRequest] match {
