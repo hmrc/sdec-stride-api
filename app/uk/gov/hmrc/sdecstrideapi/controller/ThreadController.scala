@@ -32,14 +32,15 @@ package uk.gov.hmrc.sdecstrideapi.controller
  * limitations under the License.
  */
 
-import play.api.libs.json.Json
+import play.api.libs.json.{JsValue, Json}
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
-import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, SdecErrorResponse, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
+import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.*
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.withResponseHandling
 
 import javax.inject.{Inject, Singleton}
@@ -52,7 +53,7 @@ class ThreadController @Inject() (
   ipaasService: IpaasServiceAlgebra
 ) extends BackendController(cc) {
 
-  new RequestAwareLogger(this.getClass)
+  private val logger = new RequestAwareLogger(this.getClass)
 
   private given ExecutionContext = cc.executionContext
 
@@ -72,6 +73,25 @@ class ThreadController @Inject() (
             case response =>
               Future.successful(response).withResponseHandling()
           }
+      }
+    }
+
+
+  def postCreateThread(threadReference: String): Action[JsValue] =
+    authAction.async(cc.parsers.json) { request =>
+      given HeaderCarrier = hc(request)
+
+      request.bodyAs[CreateThreadRequest] match {
+        case Right(createThreadRequest) =>
+          ipaasService.postCreateThreadRequest(createThreadRequest).flatMap {
+            case Left(upstreamError) if upstreamError.statusCode == NOT_FOUND =>
+              Future.successful(NotFound(Json.toJson(SdecErrorResponse("Thread not found"))))
+            case response =>
+              Future.successful(response).withResponseHandling()
+          }
+        case Left(errorMessage) =>
+          logger.warn(errorMessage.mkString(","))
+          Future.successful(BadRequest(Json.toJson(SdecErrorResponse("Incompatible payload sent"))))
       }
     }
 }
