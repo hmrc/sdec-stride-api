@@ -19,7 +19,7 @@ package uk.gov.hmrc.sdecstrideapi.util.implicits
 import play.api.http.Status.OK
 import play.api.libs.json.Json
 import play.api.mvc.Result
-import play.api.mvc.Results.{InternalServerError, Ok}
+import play.api.mvc.Results.{InternalServerError, Ok, Status}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
@@ -33,7 +33,7 @@ object ResponseSyntax {
       val logger = new RequestAwareLogger(this.getClass)
       f.map {
         case Left(upstreamErrorResponse: UpstreamErrorResponse) =>
-          InternalServerError(
+          Status(upstreamErrorResponse.statusCode)(
             Json.toJson(SdecErrorResponse(upstreamErrorResponse.message, Some(upstreamErrorResponse.statusCode)))
           )
         case Right(httpResponse: HttpResponse) =>
