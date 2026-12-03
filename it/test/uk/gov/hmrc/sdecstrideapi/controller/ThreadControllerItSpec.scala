@@ -87,6 +87,7 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
 
       val result: Future[Result] = route(app, request).get
 
+
       status(result) mustBe Status.OK
       contentAsJson(result) mustBe threadDetails
 
