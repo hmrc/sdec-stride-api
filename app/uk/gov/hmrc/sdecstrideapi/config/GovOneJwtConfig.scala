@@ -16,6 +16,24 @@
 
 package uk.gov.hmrc.sdecstrideapi.config
 
-import java.net.URL
+import jakarta.inject.Inject
+import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
-final case class GovOneJwtConfig(issuer: String, audience: String, jwksUrl: URL)
+import java.net.{URI, URL}
+import javax.inject.Singleton
+
+trait JwtConfigAlgebra {
+  def issuer: String
+
+  def audience: String
+
+  def jwksUrl: URL
+}
+
+@Singleton
+class GovOneJwtConfig @Inject (config: ServicesConfig) extends JwtConfigAlgebra {
+  val issuer:   String = config.getString("govOne.jwt.issuer")
+  val audience: String = config.getString("govOne.jwt.audience")
+  val jwksUrl:  URL    = URI.create(config.getString("govOne.jwt.jwksUrl")).toURL
+
+}

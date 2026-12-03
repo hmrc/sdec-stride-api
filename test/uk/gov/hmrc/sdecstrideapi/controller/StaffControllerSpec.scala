@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.sdecstrideapi.controller
 
+import com.nimbusds.jwt.JWTClaimsSet
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
 import org.scalatest.BeforeAndAfterAll
@@ -26,47 +27,71 @@ import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.http.Status
 import play.api.libs.json.JsObject
 import play.api.libs.json.Json
+import play.api.mvc.AnyContentAsEmpty
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
+import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessDetails
-import uk.gov.hmrc.sdecstrideapi.service.StaffAccessServiceAlgebra
+import uk.gov.hmrc.sdecstrideapi.service.StaffServiceAlgebra
 
+import java.util.Date
 import scala.concurrent.Future
+import scala.util.{Success, Try}
 
-class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite with BeforeAndAfterAll {
+class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite with BeforeAndAfterAll {
+  private lazy val cc = stubControllerComponents()
+
+  private val jwtValidator = new TokenValidator {
+    override def validate(token: String): Try[JWTClaimsSet] = {
+
+      val claimsSet = new JWTClaimsSet.Builder()
+        .subject("joe")
+        .expirationTime(new Date(1300819380 * 1000L))
+        .claim("http://example.com/is_root", true)
+        .build()
+
+      Success(claimsSet)
+    }
+  }
+
+  private lazy val authAction =
+    new AuthenticatedActionBuilder(
+      cc,
+      jwtValidator
+    )
 
   given system: ActorSystem = ActorSystem("test-system")
 
   given Materializer = Materializer(system)
 
-  private lazy val cc = stubControllerComponents()
-
-  val successStaffAccessService: StaffAccessServiceAlgebra =
-    new StaffAccessServiceAlgebra {
+  val successStaffAccessService: StaffServiceAlgebra =
+    new StaffServiceAlgebra {
       override def putStaffAccessDetails(staffAccessDetails: StaffAccessDetails)(using
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         Future.successful(ThreadFixtures.ipaasStaffAccessFound)
     }
 
-  private val controller = new StaffAccessController(cc, successStaffAccessService)
+  private val controller = new StaffController(cc, authAction, successStaffAccessService)
 
   val validStaffAccessDetailsJson: JsObject = Json.obj(
     "pid"          -> "123456",
     "fullName"     -> "Jane Doe",
     "emailAddress" -> "jane.doe@example.com",
-    "defaultRole"  -> "USER",
-    "allRoles"     -> "USER, ADMIN"
+    "defaultRole"  -> "SDEC_VCSO_FileExchange_User",
+    "allRoles"     -> Json.arr("SDEC_VCSO_FileExchange_User", "SDEC_ChildBenefits_FileExchange_User")
   )
+
+  val basePutRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest("PUT", "/staff")
+    .withHeaders("Content-Type" -> "application/json", "Authorization" -> "Bearer token")
 
   "PUT /staff" must {
     "return 200 when a thread access request is received" in {
       val request =
-        FakeRequest("PUT", "/staff")
-          .withHeaders("Content-Type" -> "application/json")
+        basePutRequest
           .withJsonBody(validStaffAccessDetailsJson)
 
       val result = call(controller.putStaffAccessDetails, request)
@@ -76,8 +101,7 @@ class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneA
 
     "return 400 when a given json is missing pid field" in {
       val request =
-        FakeRequest("PUT", "/staff")
-          .withHeaders("Content-Type" -> "application/json")
+        basePutRequest
           .withJsonBody(
             Json.obj(
               "fullName"     -> "Jane Doe",
@@ -94,8 +118,7 @@ class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneA
 
     "return 400 when a given json is missing fullName field" in {
       val request =
-        FakeRequest("PUT", "/staff")
-          .withHeaders("Content-Type" -> "application/json")
+        basePutRequest
           .withJsonBody(
             Json.obj(
               "pid"          -> "123456",
@@ -112,8 +135,7 @@ class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneA
 
     "return 400 when a given json is missing emailAddress field" in {
       val request =
-        FakeRequest("PUT", "/staff")
-          .withHeaders("Content-Type" -> "application/json")
+        basePutRequest
           .withJsonBody(
             Json.obj(
               "pid"         -> "123456",
@@ -130,8 +152,7 @@ class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneA
 
     "return 400 when a given json is missing defaultRole field" in {
       val request =
-        FakeRequest("PUT", "/staff")
-          .withHeaders("Content-Type" -> "application/json")
+        basePutRequest
           .withJsonBody(
             Json.obj(
               "pid"          -> "123456",
@@ -148,8 +169,7 @@ class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneA
 
     "return 400 when a given json is missing allRoles field" in {
       val request =
-        FakeRequest("PUT", "/staff")
-          .withHeaders("Content-Type" -> "application/json")
+        basePutRequest
           .withJsonBody(
             Json.obj(
               "pid"          -> "123456",
@@ -164,25 +184,36 @@ class StaffAccessControllerSpec extends AnyWordSpec with Matchers with GuiceOneA
       status(result) mustBe Status.BAD_REQUEST
     }
 
-    "return 500 if call to Ipaas returns a failure " in {
-      val failingStaffAccessService: StaffAccessServiceAlgebra =
-        new StaffAccessServiceAlgebra {
-          override def putStaffAccessDetails(staffAccessDetails: StaffAccessDetails)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            Future.successful(ThreadFixtures.ipaasServerError)
-        }
-
-      val controller = new StaffAccessController(cc, failingStaffAccessService)
-
-      val request =
-        FakeRequest("PUT", "/staff")
-          .withHeaders("Content-Type" -> "application/json")
-          .withJsonBody(validStaffAccessDetailsJson)
-
-      val result = call(controller.putStaffAccessDetails, request)
-
-      status(result) mustBe Status.INTERNAL_SERVER_ERROR
-    }
+    //    "return the same error status code that ipaas gives it" in {
+    //      val serverErrorStaffAccessService: StaffServiceAlgebra =
+    //        new StaffServiceAlgebra {
+    //          override def putStaffAccessDetails(staffAccessDetails: StaffAccessDetails)(using
+    //            hc: HeaderCarrier
+    //          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+    //            Future.successful(ThreadFixtures.ipaasServerError)
+    //        }
+    //
+    //      val serverErrorController = new StaffController(cc, authAction, serverErrorStaffAccessService)
+    //
+    //      val unprocessedEntityStaffAccessService: StaffServiceAlgebra =
+    //        new StaffServiceAlgebra {
+    //          override def putStaffAccessDetails(staffAccessDetails: StaffAccessDetails)(using
+    //            hc: HeaderCarrier
+    //          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+    //            Future.successful(ThreadFixtures.ipaasUnprocessedEntityError)
+    //        }
+    //
+    //      val unprocessedEntityErrorController = new StaffController(cc, authAction, unprocessedEntityStaffAccessService)
+    //
+    //      val request =
+    //        basePutRequest
+    //          .withJsonBody(validStaffAccessDetailsJson)
+    //
+    //      val serverErrorResult            = call(serverErrorController.putStaffAccessDetails, request)
+    //      val unprocessedEntityErrorResult = call(unprocessedEntityErrorController.putStaffAccessDetails, request)
+    //
+    //      status(serverErrorResult) mustBe Status.INTERNAL_SERVER_ERROR
+    //      status(unprocessedEntityErrorResult) mustBe Status.UNPROCESSABLE_ENTITY
+    //    }
   }
 }

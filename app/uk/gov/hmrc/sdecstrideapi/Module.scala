@@ -17,10 +17,10 @@
 package uk.gov.hmrc.sdecstrideapi
 
 import com.google.inject.AbstractModule
-import uk.gov.hmrc.sdecstrideapi.config.{AppConfig, AppConfigAlgebra}
+import uk.gov.hmrc.sdecstrideapi.config.*
 import uk.gov.hmrc.sdecstrideapi.connector.{IpaasClient, IpaasClientAlgebra, IpaasConnector, IpaasConnectorAlgebra}
 import uk.gov.hmrc.sdecstrideapi.infrastructure.{JwtValidator, TokenValidator}
-import uk.gov.hmrc.sdecstrideapi.service.{IpaasService, IpaasServiceAlgebra, StaffAccessService, StaffAccessServiceAlgebra}
+import uk.gov.hmrc.sdecstrideapi.service.{IpaasService, IpaasServiceAlgebra, StaffService, StaffServiceAlgebra}
 
 import java.time.Clock
 
@@ -29,11 +29,13 @@ class Module extends AbstractModule {
   override def configure(): Unit = {
     bind(classOf[AppConfigAlgebra]).to(classOf[AppConfig]).asEagerSingleton()
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone)
+    bind(classOf[JwtConfigAlgebra]).to(classOf[GovOneJwtConfig])
     bind(classOf[TokenValidator]).to(classOf[JwtValidator])
+    bind(classOf[IpaasConfigAlgebra]).to(classOf[IpaasConfig])
     bind(classOf[IpaasServiceAlgebra]).to(classOf[IpaasService])
     bind(classOf[IpaasConnectorAlgebra]).to(classOf[IpaasConnector])
     bind(classOf[IpaasClientAlgebra]).to(classOf[IpaasClient])
-    bind(classOf[StaffAccessServiceAlgebra]).to(classOf[StaffAccessService])
+    bind(classOf[StaffServiceAlgebra]).to(classOf[StaffService])
   }
 
 }

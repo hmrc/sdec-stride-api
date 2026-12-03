@@ -18,39 +18,16 @@ package uk.gov.hmrc.sdecstrideapi.config
 
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
-import java.net.URI
 import javax.inject.{Inject, Singleton}
 
 trait AppConfigAlgebra {
   def appName: String
 
-  def iPaasGetThreadDetailsBaseUrl: String
-
-  def iPaasPutStaffAccessBaseUrl: String
-
-  def jwtConfig: GovOneJwtConfig
 }
 
 @Singleton
 class AppConfig @Inject() (config: ServicesConfig) extends AppConfigAlgebra {
 
-  lazy val appName: String = config.getString("appName")
-
-  private lazy val ipaasGetThreadDetailsBaseUrl: String = config.baseUrl(serviceName = "ipaas.getThreadDetails")
-
-  private lazy val ipaasPutStaffAccessUrl: String = config.baseUrl(serviceName = "ipaas.putStaffAccess")
-
-  override def iPaasGetThreadDetailsBaseUrl: String =
-    ipaasGetThreadDetailsBaseUrl + config.getConfString("ipaas.getThreadDetails.path", "")
-
-  override def iPaasPutStaffAccessBaseUrl: String =
-    ipaasPutStaffAccessUrl + config.getConfString("ipaas.putStaffAccess.path", "")
-
-  lazy val jwtConfig: GovOneJwtConfig =
-    GovOneJwtConfig(
-      config.getString("govOne.jwt.issuer"),
-      config.getString("govOne.jwt.audience"),
-      URI.create(config.getString("govOne.jwt.jwksUrl")).toURL
-    )
+  val appName: String = config.getString("appName")
 
 }

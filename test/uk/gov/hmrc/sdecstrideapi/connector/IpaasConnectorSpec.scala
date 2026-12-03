@@ -23,24 +23,17 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.Writes
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
-import uk.gov.hmrc.sdecstrideapi.config.{AppConfigAlgebra, GovOneJwtConfig}
+import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
+import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
 import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 
-import java.net.URI
 import java.util.concurrent.Executors
 import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}
 
 class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
 
-  private val mockAppConfig = new AppConfigAlgebra {
-    override def appName: String = "app-name"
-
-    override def iPaasGetThreadDetailsBaseUrl: String = "http://localhost:3000"
-
-    override def iPaasPutStaffAccessBaseUrl: String = "http://localhost:8080"
-
-    override def jwtConfig: GovOneJwtConfig =
-      GovOneJwtConfig("abc", "def", URI.create("http://localhost:3000/jwks").toURL)
+  private val mockAppConfig = new IpaasConfigAlgebra {
+    override def ipaasBaseUrl = "http://localhost:3000"
   }
 
   given ExecutionContextExecutorService =
@@ -84,7 +77,7 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
           Future.successful(Right(successResponse))
       }
 
-      val underTest = new IpaasConnector(ipaasClientAlgebra, appConfig = mockAppConfig)
+      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
 
       val threadReference = ThreadReference("KL897865432211")
 
@@ -108,7 +101,7 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException("bang bang!!"))
       }
 
-      val underTest = new IpaasConnector(ipaasClientAlgebra, appConfig = mockAppConfig)
+      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
 
       val threadReference = ThreadReference("KL897865432211")
 
@@ -137,14 +130,14 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
           fail("Unexpected call to get method")
       }
 
-      val underTest = new IpaasConnector(ipaasClientAlgebra, appConfig = mockAppConfig)
+      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
 
       val staffAccessPutRequest = StaffAccessDetails(
         pid = "12345678",
         fullName = "Test User",
         emailAddress = "test.user@example.com",
-        defaultRole = "User",
-        allRoles = "User,Admin"
+        defaultRole = SDEC_VCSO_FileExchange_User,
+        allRoles = List(SDEC_VCSO_FileExchange_User)
       )
 
       underTest.putStaffAccess(staffAccessPutRequest).futureValue mustBe Right(successResponse)
@@ -167,14 +160,14 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("unexpected call to get method")
       }
 
-      val underTest = new IpaasConnector(ipaasClientAlgebra, appConfig = mockAppConfig)
+      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
 
       val strideValidationRequest = StaffAccessDetails(
         pid = "12345678",
         fullName = "Test User",
         emailAddress = "test.user@example.com",
-        defaultRole = "User",
-        allRoles = "User,Admin"
+        defaultRole = SDEC_VCSO_FileExchange_User,
+        allRoles = List(SDEC_VCSO_FileExchange_User)
       )
 
       inside(underTest.putStaffAccess(strideValidationRequest).futureValue) {

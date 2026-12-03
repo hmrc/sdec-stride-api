@@ -22,8 +22,8 @@ final case class StaffAccessDetails(
   pid:          String,
   fullName:     String,
   emailAddress: String,
-  defaultRole:  String,
-  allRoles:     String
+  defaultRole:  StaffAccessRole,
+  allRoles:     List[StaffAccessRole]
 )
 
 object StaffAccessDetails {

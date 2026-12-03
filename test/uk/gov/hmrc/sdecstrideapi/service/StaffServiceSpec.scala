@@ -21,11 +21,12 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, StaffAccessRole, ThreadReference}
 
 import scala.concurrent.Future
 
-class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures {
+class StaffServiceSpec extends AnyWordSpec with Matchers with ScalaFutures {
 
   given HeaderCarrier = HeaderCarrier()
 
@@ -43,7 +44,7 @@ class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures
 
   }
 
-  val underTest = new StaffAccessService(ipaasConnector)
+  val underTest = new StaffService(ipaasConnector)
 
   "putStaffAccessDetails" must {
     "facilitate a call to IPaas to add/update the Staff Access details" in {
@@ -52,8 +53,8 @@ class StaffAccessServiceSpec extends AnyWordSpec with Matchers with ScalaFutures
         pid = "12345678",
         fullName = "Test User",
         emailAddress = "test.user@example.com",
-        defaultRole = "User",
-        allRoles = "User,Admin"
+        defaultRole = SDEC_VCSO_FileExchange_User,
+        allRoles = List(SDEC_VCSO_FileExchange_User)
       )
 
       underTest.putStaffAccessDetails(staffAccessDetails).futureValue mustBe Right(ipaasResponse)

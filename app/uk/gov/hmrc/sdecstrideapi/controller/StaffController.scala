@@ -20,8 +20,9 @@ import play.api.libs.json.JsValue
 import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
+import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessDetails
-import uk.gov.hmrc.sdecstrideapi.service.StaffAccessServiceAlgebra
+import uk.gov.hmrc.sdecstrideapi.service.StaffServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.*
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.*
 
@@ -29,13 +30,14 @@ import javax.inject.{Inject, Singleton}
 import scala.concurrent.Future
 
 @Singleton()
-class StaffAccessController @Inject() (
+class StaffController @Inject() (
   cc:                 ControllerComponents,
-  staffAccessService: StaffAccessServiceAlgebra
+  authAction:         AuthenticatedActionBuilder,
+  staffAccessService: StaffServiceAlgebra
 ) extends BackendController(cc) {
 
   def putStaffAccessDetails: Action[JsValue] =
-    Action.async(cc.parsers.json) { request =>
+    authAction.async { request =>
       given HeaderCarrier = hc(request)
 
       request.bodyAs[StaffAccessDetails] match {

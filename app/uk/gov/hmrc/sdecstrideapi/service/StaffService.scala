@@ -23,13 +23,13 @@ import uk.gov.hmrc.sdecstrideapi.model.StaffAccessDetails
 import javax.inject.Inject
 import scala.concurrent.Future
 
-trait StaffAccessServiceAlgebra {
+trait StaffServiceAlgebra {
   def putStaffAccessDetails(staffAccessDetails: StaffAccessDetails)(using
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 
-class StaffAccessService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends StaffAccessServiceAlgebra {
+class StaffService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends StaffServiceAlgebra {
   def putStaffAccessDetails(
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
