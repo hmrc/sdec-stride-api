@@ -82,7 +82,7 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       )
 
       val request =
-        FakeRequest("GET", s"/thread/$threadReference")
+        FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/$threadReference")
           .withHeaders("Authorization" -> "Bearer token")
 
       val result: Future[Result] = route(app, request).get
@@ -105,7 +105,7 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       )
 
       val request =
-        FakeRequest("GET", s"/thread/$threadReference")
+        FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/$threadReference")
           .withHeaders("Authorization" -> "Bearer token")
 
       val result: Future[Result] = route(app, request).get
@@ -118,7 +118,7 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       val threadReference = "bad-ref"
 
       val request =
-        FakeRequest("GET", s"/thread/$threadReference")
+        FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/$threadReference")
           .withHeaders("Authorization" -> "Bearer token")
 
       val result: Future[Result] = route(app, request).get
@@ -151,7 +151,7 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
     }
 
     "return 401 if no bearer token is sent" in {
-      val request = FakeRequest("GET", "/thread/THREAD1000AA11")
+      val request = FakeRequest("GET", "/sdec-stride-api/api/v1/thread/THREAD1000AA11")
 
       val result: Future[Result] = route(app, request).get
 
