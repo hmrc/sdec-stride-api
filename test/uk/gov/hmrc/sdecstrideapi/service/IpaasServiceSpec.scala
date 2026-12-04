@@ -35,6 +35,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
+
+    override def getAllThreadsForUser(pid: String, team: String)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
   }
 
   val underTest = new IpaasService(ipaasConnector)
@@ -45,6 +49,12 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
       val threadReference = ThreadReference("THREAD123456AA")
 
       underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
+    }
+  }
+
+  ".getAllThreadsForUser" must {
+    "facilitate a call to Ipaas to get thread summaries" in {
+      underTest.getAllThreadsForUser("ABC123", "Child_Benefit").futureValue mustBe Right(ipaasResponse)
     }
   }
 

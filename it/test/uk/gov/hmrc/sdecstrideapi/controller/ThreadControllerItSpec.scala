@@ -160,4 +160,82 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
     }
   }
 
+  "GET /thread/pid/:pid/team/:team" must {
+    val pid      = "ABC123"
+    val team     = "Child_Benefit"
+    val ipaasUrl = s"/sdec-ipaas-stub/api/v1/thread/pid/$pid/team/$team"
+    val request  = FakeRequest("GET", s"/thread/pid/$pid/team/$team").withHeaders("Authorization" -> "Bearer token")
+
+    "return 200 with the thread summaries" in {
+      val summaries = Json.arr(
+        Json.obj(
+          "reference"     -> "ABCD12345678",
+          "contactName"   -> "Jane Smith",
+          "status"        -> "Active",
+          "contactStatus" -> "Overdue reply"
+        )
+      )
+      server.stubFor(
+        WireMock
+          .get(urlEqualTo(ipaasUrl))
+          .willReturn(
+            aResponse().withStatus(OK).withHeader("Content-Type", "application/json").withBody(summaries.toString)
+          )
+      )
+
+      val result = route(app, request).get
+
+      status(result) mustBe Status.OK
+      contentAsJson(result) mustBe summaries
+      server.verify(getRequestedFor(urlEqualTo(ipaasUrl)))
+    }
+
+    "return 200 with an empty list when IPaaS has no threads" in {
+      server.stubFor(
+        WireMock
+          .get(urlEqualTo(ipaasUrl))
+          .willReturn(
+            aResponse().withStatus(OK).withHeader("Content-Type", "application/json").withBody("[]")
+          )
+      )
+
+      val result = route(app, request).get
+
+      status(result) mustBe Status.OK
+      contentAsJson(result) mustBe Json.arr()
+    }
+
+    "return 400 when IPaaS rejects the pid or team" in {
+      server.stubFor(WireMock.get(urlEqualTo(ipaasUrl)).willReturn(aResponse().withStatus(BAD_REQUEST)))
+
+      val result = route(app, request).get
+
+      status(result) mustBe Status.BAD_REQUEST
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid pid or team"))
+    }
+
+    "return 404 when IPaaS cannot find the pid or team" in {
+      server.stubFor(WireMock.get(urlEqualTo(ipaasUrl)).willReturn(aResponse().withStatus(NOT_FOUND)))
+
+      val result = route(app, request).get
+
+      status(result) mustBe Status.NOT_FOUND
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Pid or team not found"))
+    }
+
+    "return 500 when IPaaS fails" in {
+      server.stubFor(WireMock.get(urlEqualTo(ipaasUrl)).willReturn(aResponse().withStatus(INTERNAL_SERVER_ERROR)))
+
+      val result = route(app, request).get
+
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
+    }
+
+    "return 401 if no bearer token is sent" in {
+      val result = route(app, FakeRequest("GET", s"/thread/pid/$pid/team/$team")).get
+
+      status(result) mustBe Status.UNAUTHORIZED
+    }
+  }
+
 }

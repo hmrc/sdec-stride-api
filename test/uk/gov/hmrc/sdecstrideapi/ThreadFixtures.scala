@@ -16,7 +16,7 @@
 
 package uk.gov.hmrc.sdecstrideapi
 
-import play.api.libs.json.{JsObject, Json}
+import play.api.libs.json.{JsArray, JsObject, Json}
 import uk.gov.hmrc.http.{HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
 
@@ -24,12 +24,30 @@ object ThreadFixtures {
 
   val validReference:   String          = "THREAD1000AA11"
   val invalidReference: String          = "bad-ref"
+  val validPid:         String          = "ABC123"
+  val validTeam:        String          = "Child_Benefit"
   val threadReference:  ThreadReference = ThreadReference(validReference)
 
   val threadDetails: JsObject = Json.obj("threadReference" -> validReference)
 
+  val threadSummaries: JsArray = Json.arr(
+    Json.obj(
+      "reference"     -> "KL897865432211",
+      "caseReference" -> "CASE-1234",
+      "contactName"   -> "Jane Smith",
+      "status"        -> "Active",
+      "lastReplyDate" -> "2026-10-20",
+      "deadline"      -> "2026-10-30",
+      "contactStatus" -> "Overdue reply"
+    )
+  )
+
   val ipaasFound:       Either[UpstreamErrorResponse, HttpResponse] = Right(HttpResponse(200, threadDetails.toString))
   val ipaasNotFound:    Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("not found", 404))
   val ipaasServerError: Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("boom", 500))
-
+  val ipaasSummariesFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
+    HttpResponse(200, threadSummaries.toString)
+  )
+  val ipaasNoSummaries: Either[UpstreamErrorResponse, HttpResponse] = Right(HttpResponse(200, "[]"))
+  val ipaasBadRequest:  Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("bad request", 400))
 }
