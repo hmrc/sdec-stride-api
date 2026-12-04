@@ -60,10 +60,18 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasFound)
+
+    override def getAllThreadsForUser(pid: String, team: String)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasSummariesFound)
   }
 
   private val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
+
+    override def getAllThreadsForUser(pid: String, team: String)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
 
@@ -73,6 +81,30 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
+
+    override def getAllThreadsForUser(pid: String, team: String)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
+  }
+
+  private val ipaasServiceEmpty: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+    override def getThreadDetails(threadReference: ThreadReference)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasFound)
+
+    override def getAllThreadsForUser(pid: String, team: String)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNoSummaries)
+  }
+
+  private val ipaasServiceBadRequest: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+    override def getThreadDetails(threadReference: ThreadReference)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasFound)
+
+    override def getAllThreadsForUser(pid: String, team: String)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasBadRequest)
   }
 
   private val controller = new ThreadController(cc, authAction, ipaasServiceFound)
@@ -127,6 +159,51 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
     "return 401 when no bearer token is sent" in {
       val result = controller.getThread(ThreadFixtures.validReference)(FakeRequest("GET", path).withBody(()))
 
+      status(result) mustBe Status.UNAUTHORIZED
+    }
+  }
+
+  "GET /api/v1/thread/pid/:pid/team/:team" must {
+    val path    = s"/api/v1/thread/pid/${ThreadFixtures.validPid}/team/${ThreadFixtures.validTeam}"
+    val request = FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(())
+
+    "return 200 with the thread summaries" in {
+      val result = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(request)
+      status(result) mustBe Status.OK
+      contentAsJson(result) mustBe ThreadFixtures.threadSummaries
+    }
+
+    "return 200 with an empty list when there are no threads" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceEmpty)
+      val result     = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(request)
+      status(result) mustBe Status.OK
+      contentAsJson(result) mustBe Json.arr()
+    }
+
+    "return 404 when IPaaS cannot find the pid or team" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceNotFound)
+      val result     = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(request)
+      status(result) mustBe Status.NOT_FOUND
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Pid or team not found"))
+    }
+
+    "return 400 when IPaaS rejects the pid or team" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceBadRequest)
+      val result     = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(request)
+      status(result) mustBe Status.BAD_REQUEST
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid pid or team"))
+    }
+
+    "return 500 when IPaaS fails" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceFailing)
+      val result     = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(request)
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
+    }
+
+    "return 401 when no bearer token is sent" in {
+      val result = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(
+        FakeRequest("GET", path).withBody(())
+      )
       status(result) mustBe Status.UNAUTHORIZED
     }
   }

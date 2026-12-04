@@ -1,4 +1,6 @@
 # microservice specific routes
 
-GET        /get                                   uk.gov.hmrc.sdecstrideapi.controller.StrideController.getStrideUser
-GET        /thread/:threadReference               uk.gov.hmrc.sdecstrideapi.controller.ThreadController.getThread(threadReference: String)
+GET        /get                               uk.gov.hmrc.sdecstrideapi.controller.StrideController.getStrideUser
+GET        /thread/:threadReference           uk.gov.hmrc.sdecstrideapi.controller.ThreadController.getThread(threadReference: String)
+
+GET        /thread/pid/:pid/team/:team        uk.gov.hmrc.sdecstrideapi.controller.ThreadController.getAllThreadsForUser(pid: String, team: String)

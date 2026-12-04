@@ -16,22 +16,6 @@
 
 package uk.gov.hmrc.sdecstrideapi.controller
 
-/*
- * Copyright 2026 HM Revenue & Customs
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
@@ -74,4 +58,19 @@ class ThreadController @Inject() (
           }
       }
     }
+
+  def getAllThreadsForUser(pid: String, team: String): Action[Unit] =
+    authAction.asyncWithoutBody { request =>
+      given HeaderCarrier = hc(request)
+
+      ipaasService.getAllThreadsForUser(pid, team).flatMap {
+        case Left(upstreamError) if upstreamError.statusCode == NOT_FOUND =>
+          Future.successful(NotFound(Json.toJson(SdecErrorResponse("Pid or team not found"))))
+        case Left(upstreamError) if upstreamError.statusCode == BAD_REQUEST =>
+          Future.successful(BadRequest(Json.toJson(SdecErrorResponse("Invalid pid or team"))))
+        case response =>
+          Future.successful(response).withResponseHandling()
+      }
+    }
+
 }

@@ -28,6 +28,10 @@ trait IpaasConnectorAlgebra {
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
+  def getAllThreadsForUser(pid: String, team: String)(using
+    hc: HeaderCarrier
+  ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppConfigAlgebra)(using
   ec: ExecutionContext
@@ -40,6 +44,17 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppC
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
     val path = s"${appConfig.iPaasGetThreadDetailsBaseUrl}/api/v1/thread/${threadReference.value}"
+    ipaaSClient.get(s"$path").recover { e =>
+      logger.error(e.getMessage)
+      Right(HttpResponse(500))
+    }
+  }
+
+  def getAllThreadsForUser(pid: String, team: String)(using
+    hc: HeaderCarrier
+  ): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+
+    val path = s"${appConfig.iPaasGetThreadDetailsBaseUrl}/api/v1/thread/pid/$pid/team/$team"
     ipaaSClient.get(s"$path").recover { e =>
       logger.error(e.getMessage)
       Right(HttpResponse(500))
