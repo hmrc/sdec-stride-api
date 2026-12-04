@@ -42,6 +42,5 @@ class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends Ipaas
   def createOrUpdateStaffAccess(
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-
     ipaasConnector.createOrUpdateStaffAccess(staffAccessDetails)
 }

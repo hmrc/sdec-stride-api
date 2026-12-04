@@ -16,12 +16,12 @@
 
 package uk.gov.hmrc.sdecstrideapi.connector
 
+import jakarta.inject.{Inject, Singleton}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 
-import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 trait IpaasConnectorAlgebra {
@@ -34,6 +34,7 @@ trait IpaasConnectorAlgebra {
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 
+@Singleton
 class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)(using
   ec: ExecutionContext
 ) extends IpaasConnectorAlgebra {

@@ -28,6 +28,6 @@ trait IpaasConfigAlgebra {
 @Singleton
 class IpaasConfig @Inject() (config: ServicesConfig) extends IpaasConfigAlgebra {
 
-  val ipaasBaseUrl: String = config.getString("microservice.services.ipaas.base-url")
+  val ipaasBaseUrl: String = config.baseUrl("ipaas") + config.getString("microservice.services.ipaas.context")
 
 }
