@@ -16,20 +16,26 @@
 
 package uk.gov.hmrc.sdecstrideapi.connector
 
+import jakarta.inject.{Inject, Singleton}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
-import uk.gov.hmrc.sdecstrideapi.config.AppConfigAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
+import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 
-import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
 trait IpaasConnectorAlgebra {
+  def createOrUpdateStaffAccess(
+    staffAccessDetails: StaffAccessDetails
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
-class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppConfigAlgebra)(using
+
+@Singleton
+class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)(using
   ec: ExecutionContext
 ) extends IpaasConnectorAlgebra {
 
@@ -39,8 +45,19 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppC
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
-    val path = s"${appConfig.iPaasGetThreadDetailsBaseUrl}/api/v1/thread/${threadReference.value}"
+    val path = s"${config.ipaasBaseUrl}/api/v1/thread/${threadReference.value}"
     ipaaSClient.get(s"$path").recover { e =>
+      logger.error(e.getMessage)
+      Right(HttpResponse(500))
+    }
+  }
+
+  def createOrUpdateStaffAccess(
+    staffAccessDetails: StaffAccessDetails
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+
+    val path = s"${config.ipaasBaseUrl}/api/v1/staff"
+    ipaaSClient.put(s"$path", staffAccessDetails).recover { e =>
       logger.error(e.getMessage)
       Right(HttpResponse(500))
     }

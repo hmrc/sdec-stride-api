@@ -42,7 +42,7 @@ import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.withResponseHandling
 
-import javax.inject.{Inject, Singleton}
+import jakarta.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
