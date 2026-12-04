@@ -20,7 +20,7 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 
-import javax.inject.Inject
+import jakarta.inject.Inject
 import scala.concurrent.Future
 
 trait IpaasServiceAlgebra {

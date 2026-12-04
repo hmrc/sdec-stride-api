@@ -16,9 +16,8 @@
 
 package uk.gov.hmrc.sdecstrideapi.config
 
+import jakarta.inject.{Inject, Singleton}
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
-
-import javax.inject.{Inject, Singleton}
 
 trait AppConfigAlgebra {
   def appName: String

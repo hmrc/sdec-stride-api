@@ -22,7 +22,7 @@ import com.nimbusds.jwt.proc.*
 import uk.gov.hmrc.sdecstrideapi.config.JwtConfigAlgebra
 
 import java.util.Set
-import javax.inject.Inject
+import jakarta.inject.{Inject, Singleton}
 import scala.util.Try
 
 final class JwtValidator @Inject() (

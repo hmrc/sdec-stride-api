@@ -16,11 +16,10 @@
 
 package uk.gov.hmrc.sdecstrideapi.config
 
-import jakarta.inject.Inject
+import jakarta.inject.{Inject, Singleton}
 import uk.gov.hmrc.play.bootstrap.config.ServicesConfig
 
 import java.net.{URI, URL}
-import javax.inject.Singleton
 
 trait JwtConfigAlgebra {
   def issuer: String
