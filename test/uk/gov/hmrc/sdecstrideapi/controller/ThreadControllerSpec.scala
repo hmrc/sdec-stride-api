@@ -25,6 +25,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
+import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.errorMessage
 import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
 import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
@@ -63,7 +64,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
 
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasStaffAccessFound)
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
   }
 
   private val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -73,7 +74,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
 
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasStaffAccessFound)
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
   }
 
@@ -84,7 +85,17 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
 
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasStaffAccessFound)
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+  }
+
+  private val ipaasServiceReturningFailedFuture: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+    override def getThreadDetails(threadReference: ThreadReference)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException(errorMessage))
+
+    def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
   }
 
   private val controller = new ThreadController(cc, authAction, ipaasServiceFound)
@@ -140,6 +151,15 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
       val result = controller.getThread(ThreadFixtures.validReference)(FakeRequest("GET", path).withBody(()))
 
       status(result) mustBe Status.UNAUTHORIZED
+    }
+
+    "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceReturningFailedFuture)
+
+      val result = controller.getThread(ThreadFixtures.validReference)(request)
+
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse(errorMessage, Some(500)))
     }
   }
 

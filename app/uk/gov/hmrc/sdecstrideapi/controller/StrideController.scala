@@ -15,12 +15,13 @@
  */
 
 package uk.gov.hmrc.sdecstrideapi.controller
+
 import jakarta.inject.{Inject, Singleton}
 import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton()
 class StrideController @Inject() (

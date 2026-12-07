@@ -29,6 +29,7 @@ object ThreadFixtures {
   val threadDetails: JsObject = Json.obj("threadReference" -> validReference)
   val staffAccess:   JsObject = Json.obj("staffAccess" -> "accessible")
 
+  val errorMessage               = "The future failed"
   val unprocessableEntityMessage = "some specific error"
 
   val ipaasThreadDetailsFound: Either[UpstreamErrorResponse, HttpResponse] = Right(

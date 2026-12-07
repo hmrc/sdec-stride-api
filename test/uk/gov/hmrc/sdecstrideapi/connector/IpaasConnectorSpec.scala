@@ -83,33 +83,6 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
 
       underTest.getThreadDetails(threadReference).futureValue mustBe Right(successResponse)
     }
-
-    "return a 500 if a call to Ipaas to get thread details fails" in {
-      val ipaasClientAlgebra = new IpaasClientAlgebra {
-        override def post[A: Tag](path: String, body: A)(using
-          hc:     HeaderCarrier,
-          writes: Writes[A]
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("unexpected call to post method")
-
-        override def put[A: Tag](path: String, body: A)(using
-          hc:     HeaderCarrier,
-          writes: Writes[A]
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("unexpected call to put method")
-
-        override def get(path: String)(using
-          hc: HeaderCarrier
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException("bang bang!!"))
-      }
-
-      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
-
-      val threadReference = ThreadReference("KL897865432211")
-
-      inside(underTest.getThreadDetails(threadReference).futureValue) {
-        case Left(upstreamErrorResponse) => fail(s"expected Right but got Left($upstreamErrorResponse)")
-        case Right(httpResponse)         => httpResponse.status mustBe 500
-      }
-    }
   }
 
   "createOrUpdateStaffAccess" must {
@@ -141,39 +114,6 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
       )
 
       underTest.createOrUpdateStaffAccess(staffAccessPutRequest).futureValue mustBe Right(successResponse)
-    }
-
-    "return a 500 if a call to Stride API to post validate access fails" in {
-      val ipaasClientAlgebra = new IpaasClientAlgebra {
-        override def post[A: Tag](path: String, body: A)(using
-          hc:     HeaderCarrier,
-          writes: Writes[A]
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("unexpected call to put method")
-
-        override def put[A: Tag](path: String, body: A)(using
-          hc:     HeaderCarrier,
-          writes: Writes[A]
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException("bang bang!!"))
-
-        override def get(path: String)(using
-          hc: HeaderCarrier
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("unexpected call to get method")
-      }
-
-      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
-
-      val strideValidationRequest = StaffAccessDetails(
-        pid = "12345678",
-        fullName = "Test User",
-        emailAddress = "test.user@example.com",
-        defaultRole = SDEC_VCSO_FileExchange_User,
-        allRoles = List(SDEC_VCSO_FileExchange_User)
-      )
-
-      inside(underTest.createOrUpdateStaffAccess(strideValidationRequest).futureValue) {
-        case Left(upstreamErrorResponse) => fail(s"expected Right but got Left($upstreamErrorResponse)")
-        case Right(httpResponse)         => httpResponse.status mustBe 500
-      }
     }
   }
 }

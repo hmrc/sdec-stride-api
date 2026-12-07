@@ -51,9 +51,6 @@ class ThreadController @Inject() (
   authAction:   AuthenticatedActionBuilder,
   ipaasService: IpaasServiceAlgebra
 ) extends BackendController(cc) {
-
-  new RequestAwareLogger(this.getClass)
-
   private given ExecutionContext = cc.executionContext
 
   def requestAccess: Action[AnyContent] = Action(Ok)
@@ -66,12 +63,7 @@ class ThreadController @Inject() (
         case Left(error) =>
           Future.successful(BadRequest(Json.toJson(SdecErrorResponse(error))))
         case Right(validReference) =>
-          ipaasService.getThreadDetails(validReference).flatMap {
-            case Left(upstreamError) if upstreamError.statusCode == NOT_FOUND =>
-              Future.successful(NotFound(Json.toJson(SdecErrorResponse("Thread not found"))))
-            case response =>
-              Future.successful(response).withResponseHandling()
-          }
+          ipaasService.getThreadDetails(validReference).withResponseHandling()
       }
     }
 }

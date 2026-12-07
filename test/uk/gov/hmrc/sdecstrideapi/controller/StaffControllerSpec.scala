@@ -214,5 +214,32 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
       status(result) mustBe Status.UNPROCESSABLE_ENTITY
       contentAsJson(result) mustBe Json.toJson(SdecErrorResponse(ThreadFixtures.unprocessableEntityMessage, Some(422)))
     }
+
+    "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {
+      val errorMessage = "This future should fail"
+      val unprocessableEntityIpaasService: IpaasServiceAlgebra =
+        new IpaasServiceAlgebra {
+          override def getThreadDetails(threadReference: ThreadReference)(using
+            hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+            fail("Unexpected call to getThreadDetails method")
+
+          override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+            hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+            Future.failed(new RuntimeException(errorMessage))
+        }
+
+      val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
+
+      val request =
+        basePutRequest
+          .withJsonBody(validStaffAccessDetailsJson)
+
+      val result = call(controller.createOrUpdateStaffAccess, request)
+
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse(errorMessage, Some(500)))
+    }
   }
 }

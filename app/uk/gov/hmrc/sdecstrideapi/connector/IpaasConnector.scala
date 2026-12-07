@@ -35,21 +35,15 @@ trait IpaasConnectorAlgebra {
 }
 
 @Singleton
-class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)(using
-  ec: ExecutionContext
-) extends IpaasConnectorAlgebra {
-
-  private val logger = new RequestAwareLogger(this.getClass)
+class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)
+    extends IpaasConnectorAlgebra {
 
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
     val path = s"${config.ipaasBaseUrl}/api/v1/thread/${threadReference.value}"
-    ipaaSClient.get(s"$path").recover { e =>
-      logger.error(e.getMessage)
-      Right(HttpResponse(500))
-    }
+    ipaaSClient.get(s"$path")
   }
 
   def createOrUpdateStaffAccess(
@@ -57,9 +51,6 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasCo
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
     val path = s"${config.ipaasBaseUrl}/api/v1/staff"
-    ipaaSClient.put(s"$path", staffAccessDetails).recover { e =>
-      logger.error(e.getMessage)
-      Right(HttpResponse(500))
-    }
+    ipaaSClient.put(s"$path", staffAccessDetails)
   }
 }

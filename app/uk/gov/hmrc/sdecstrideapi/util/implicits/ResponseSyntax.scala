@@ -16,10 +16,10 @@
 
 package uk.gov.hmrc.sdecstrideapi.util.implicits
 
-import play.api.http.Status.{OK, UNPROCESSABLE_ENTITY}
+import play.api.http.Status.{NOT_FOUND, OK, UNPROCESSABLE_ENTITY}
 import play.api.libs.json.Json
 import play.api.mvc.Result
-import play.api.mvc.Results.{InternalServerError, Ok, UnprocessableEntity}
+import play.api.mvc.Results.{InternalServerError, NotFound, Ok, UnprocessableEntity}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
@@ -34,6 +34,10 @@ object ResponseSyntax {
       f.map {
         case Left(upstreamErrorResponse: UpstreamErrorResponse) =>
           upstreamErrorResponse.statusCode match {
+            case NOT_FOUND =>
+              NotFound(
+                Json.toJson(SdecErrorResponse("Thread not found"))
+              )
             case UNPROCESSABLE_ENTITY =>
               UnprocessableEntity(
                 Json.toJson(SdecErrorResponse(upstreamErrorResponse.message, Some(upstreamErrorResponse.statusCode)))
@@ -42,7 +46,6 @@ object ResponseSyntax {
               InternalServerError(
                 Json.toJson(SdecErrorResponse(upstreamErrorResponse.message, Some(upstreamErrorResponse.statusCode)))
               )
-
           }
 
         case Right(httpResponse: HttpResponse) =>
@@ -57,7 +60,7 @@ object ResponseSyntax {
           }
       }.recover { e =>
         logger.error(e.getMessage)
-        InternalServerError(Json.toJson(SdecErrorResponse("unexpected error", None)))
+        InternalServerError(Json.toJson(SdecErrorResponse(e.getMessage, Some(500))))
       }
   }
 }
