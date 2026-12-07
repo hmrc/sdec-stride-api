@@ -27,9 +27,22 @@ object ThreadFixtures {
   val threadReference:  ThreadReference = ThreadReference(validReference)
 
   val threadDetails: JsObject = Json.obj("threadReference" -> validReference)
+  val staffAccess:   JsObject = Json.obj("staffAccess" -> "accessible")
 
-  val ipaasFound:       Either[UpstreamErrorResponse, HttpResponse] = Right(HttpResponse(200, threadDetails.toString))
+  val errorMessage               = "The future failed"
+  val unprocessableEntityMessage = "some specific error"
+
+  val ipaasThreadDetailsFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
+    HttpResponse(200, threadDetails.toString)
+  )
+
+  val ipaasStaffAccessFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
+    HttpResponse(200, threadDetails.toString)
+  )
   val ipaasNotFound:    Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("not found", 404))
   val ipaasServerError: Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("boom", 500))
+  val ipaasUnprocessableEntity: Either[UpstreamErrorResponse, HttpResponse] = Left(
+    UpstreamErrorResponse(unprocessableEntityMessage, 422)
+  )
 
 }

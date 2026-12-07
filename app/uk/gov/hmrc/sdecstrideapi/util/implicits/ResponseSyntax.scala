@@ -16,10 +16,10 @@
 
 package uk.gov.hmrc.sdecstrideapi.util.implicits
 
-import play.api.http.Status.OK
+import play.api.http.Status.{NOT_FOUND, OK, UNPROCESSABLE_ENTITY}
 import play.api.libs.json.Json
 import play.api.mvc.Result
-import play.api.mvc.Results.{InternalServerError, Ok}
+import play.api.mvc.Results.{InternalServerError, NotFound, Ok, UnprocessableEntity}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
@@ -33,19 +33,34 @@ object ResponseSyntax {
       val logger = new RequestAwareLogger(this.getClass)
       f.map {
         case Left(upstreamErrorResponse: UpstreamErrorResponse) =>
-          InternalServerError(
-            Json.toJson(SdecErrorResponse(upstreamErrorResponse.message, Some(upstreamErrorResponse.statusCode)))
-          )
+          upstreamErrorResponse.statusCode match {
+            case NOT_FOUND =>
+              NotFound(
+                Json.toJson(SdecErrorResponse("Thread not found"))
+              )
+            case UNPROCESSABLE_ENTITY =>
+              UnprocessableEntity(
+                Json.toJson(SdecErrorResponse(upstreamErrorResponse.message, Some(upstreamErrorResponse.statusCode)))
+              )
+            case _ =>
+              InternalServerError(
+                Json.toJson(SdecErrorResponse(upstreamErrorResponse.message, Some(upstreamErrorResponse.statusCode)))
+              )
+          }
+
         case Right(httpResponse: HttpResponse) =>
           httpResponse.status match {
             case OK =>
               if httpResponse.body.isEmpty then Ok
               else Ok(httpResponse.json)
+            case UNPROCESSABLE_ENTITY =>
+              if httpResponse.body.isEmpty then UnprocessableEntity
+              else UnprocessableEntity(httpResponse.json)
             case _ => InternalServerError(Json.toJson(SdecErrorResponse("unexpected response found", None)))
           }
       }.recover { e =>
         logger.error(e.getMessage)
-        InternalServerError(Json.toJson(SdecErrorResponse("unexpected error", None)))
+        InternalServerError(Json.toJson(SdecErrorResponse(e.getMessage, Some(500))))
       }
   }
 }

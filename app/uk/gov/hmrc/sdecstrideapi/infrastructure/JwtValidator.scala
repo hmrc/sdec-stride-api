@@ -19,31 +19,31 @@ package uk.gov.hmrc.sdecstrideapi.infrastructure
 import com.nimbusds.jose.proc.*
 import com.nimbusds.jwt.*
 import com.nimbusds.jwt.proc.*
-import uk.gov.hmrc.sdecstrideapi.config.AppConfig
+import jakarta.inject.Inject
+import uk.gov.hmrc.sdecstrideapi.config.JwtConfigAlgebra
 
 import java.util.Set
-import javax.inject.Inject
 import scala.util.Try
 
 final class JwtValidator @Inject() (
-  appConfig: AppConfig
+  jwtConfig: JwtConfigAlgebra
 ) extends TokenValidator {
 
   private lazy val expectedClaims =
     val builder = new JWTClaimsSet.Builder()
-    builder.issuer(appConfig.jwtConfig.issuer)
+    builder.issuer(jwtConfig.issuer)
     builder.build()
 
   private lazy val keySelector =
     JWSAlgorithmFamilyJWSKeySelector
-      .fromJWKSetURL[SecurityContext](appConfig.jwtConfig.jwksUrl)
+      .fromJWKSetURL[SecurityContext](jwtConfig.jwksUrl)
 
   private lazy val processor =
     new DefaultJWTProcessor[SecurityContext]()
 
   private lazy val claimsVerifier =
     new DefaultJWTClaimsVerifier[SecurityContext](
-      appConfig.jwtConfig.audience,
+      jwtConfig.audience,
       expectedClaims,
       Set.of("exp")
     )
