@@ -32,6 +32,7 @@ package uk.gov.hmrc.sdecstrideapi.controller
  * limitations under the License.
  */
 
+import jakarta.inject.{Inject, Singleton}
 import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
@@ -42,7 +43,6 @@ import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.withResponseHandling
 
-import jakarta.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton

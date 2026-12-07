@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.sdecstrideapi.controller
 
+import jakarta.inject.{Inject, Singleton}
 import play.api.libs.json.JsValue
 import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
@@ -26,7 +27,6 @@ import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.*
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.*
 
-import jakarta.inject.{Inject, Singleton}
 import scala.concurrent.Future
 
 @Singleton()

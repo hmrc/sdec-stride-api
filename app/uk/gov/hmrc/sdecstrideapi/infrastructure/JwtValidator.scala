@@ -19,10 +19,10 @@ package uk.gov.hmrc.sdecstrideapi.infrastructure
 import com.nimbusds.jose.proc.*
 import com.nimbusds.jwt.*
 import com.nimbusds.jwt.proc.*
+import jakarta.inject.Inject
 import uk.gov.hmrc.sdecstrideapi.config.JwtConfigAlgebra
 
 import java.util.Set
-import jakarta.inject.{Inject, Singleton}
 import scala.util.Try
 
 final class JwtValidator @Inject() (

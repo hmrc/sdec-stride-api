@@ -17,10 +17,9 @@
 package uk.gov.hmrc.platform.controllers
 
 import controllers.Assets
+import jakarta.inject.{Inject, Singleton}
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
-
-import jakarta.inject.{Inject, Singleton}
 
 @Singleton
 class DocumentationController @Inject() (

@@ -17,6 +17,7 @@
 package uk.gov.hmrc.sdecstrideapi.connector
 
 import izumi.reflect.Tag
+import jakarta.inject.Inject
 import play.api.http.HeaderNames.CONTENT_TYPE
 import play.api.http.MimeTypes.JSON
 import play.api.libs.json.{Json, Writes}
@@ -25,7 +26,6 @@ import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.client.HttpClientV2
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, StringContextOps, UpstreamErrorResponse}
 
-import jakarta.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
 
 trait IpaasClientAlgebra {

@@ -58,16 +58,16 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       )
       .configure(
         "microservice.services.ipaas.port" -> server.port,
-        "microservice.services.auth.port" -> server.port,
-        "govOne.jwt.issuer" -> s"http://localhost:${server.port}/",
-        "govOne.jwt.jwksUrl" -> s"http://localhost:${server.port}/.well-known/jwks.json"
+        "microservice.services.auth.port"  -> server.port,
+        "govOne.jwt.issuer"                -> s"http://localhost:${server.port}/",
+        "govOne.jwt.jwksUrl"               -> s"http://localhost:${server.port}/.well-known/jwks.json"
       )
       .build()
 
   "GET /thread/:threadReference" must {
     "return 200 with the thread details when IPaaS finds the thread" in {
       val threadReference = "THREAD12345678"
-      val threadDetails = Json.obj("threadReference" -> threadReference)
+      val threadDetails   = Json.obj("threadReference" -> threadReference)
 
       // ipaas stub
       server.stubFor(
