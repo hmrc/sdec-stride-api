@@ -20,9 +20,8 @@ import jakarta.inject.{Inject, Singleton}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
-import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 
-import scala.concurrent.{ExecutionContext, Future}
+import scala.concurrent.Future
 
 trait IpaasConnectorAlgebra {
   def createOrUpdateStaffAccess(

@@ -17,7 +17,6 @@
 package uk.gov.hmrc.sdecstrideapi.connector
 
 import izumi.reflect.Tag
-import org.scalatest.Inside.inside
 import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
