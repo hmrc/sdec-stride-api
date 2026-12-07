@@ -90,7 +90,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
   private val ipaasServiceEmpty: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasFound)
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
 
     override def getAllThreadsForUser(pid: String, team: String)(using
       hc: HeaderCarrier
@@ -100,7 +100,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
   private val ipaasServiceBadRequest: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasFound)
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
 
     override def getAllThreadsForUser(pid: String, team: String)(using
       hc: HeaderCarrier
