@@ -34,7 +34,7 @@ import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
-import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import java.util.Date
@@ -189,8 +189,8 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
       status(result) mustBe Status.BAD_REQUEST
     }
 
-    "return the same error status code that ipaas gives it" in {
-      val serverErrorIpaasService: IpaasServiceAlgebra =
+    "return a 422 status code with the error message if ipaas returns a 422" in {
+      val unprocessableEntityIpaasService: IpaasServiceAlgebra =
         new IpaasServiceAlgebra {
           override def getThreadDetails(threadReference: ThreadReference)(using
             hc: HeaderCarrier
@@ -200,35 +200,19 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
           override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
             hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            Future.successful(ThreadFixtures.ipaasServerError)
+            Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
         }
 
-      val serverErrorController = new StaffController(cc, authAction, serverErrorIpaasService)
-
-      val notFoundIpaasService: IpaasServiceAlgebra =
-        new IpaasServiceAlgebra {
-          override def getThreadDetails(threadReference: ThreadReference)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            fail("Unexpected call to getThreadDetails method")
-
-          override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            Future.successful(ThreadFixtures.ipaasNotFound)
-        }
-
-      val notFoundErrorController = new StaffController(cc, authAction, notFoundIpaasService)
+      val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
 
       val request =
         basePutRequest
           .withJsonBody(validStaffAccessDetailsJson)
 
-      val serverErrorResult            = call(serverErrorController.createOrUpdateStaffAccess, request)
-      val unprocessedEntityErrorResult = call(notFoundErrorController.createOrUpdateStaffAccess, request)
+      val result = call(controller.createOrUpdateStaffAccess, request)
 
-      status(serverErrorResult) mustBe Status.INTERNAL_SERVER_ERROR
-      status(unprocessedEntityErrorResult) mustBe Status.NOT_FOUND
+      status(result) mustBe Status.UNPROCESSABLE_ENTITY
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse(ThreadFixtures.unprocessableEntityMessage, Some(422)))
     }
   }
 }
