@@ -17,11 +17,12 @@
 package uk.gov.hmrc.sdecstrideapi.connector
 
 import jakarta.inject.{Inject, Singleton}
+import play.api.Logging
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 trait IpaasConnectorAlgebra {
   def createOrUpdateStaffAccess(
@@ -38,8 +39,9 @@ trait IpaasConnectorAlgebra {
 }
 
 @Singleton
-class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)
-    extends IpaasConnectorAlgebra {
+class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)(using ExecutionContext)
+    extends IpaasConnectorAlgebra
+    with Logging {
 
   def getThreadDetails(
     threadReference: ThreadReference
@@ -61,10 +63,7 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasCo
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
-    val path = s"${appConfig.iPaasGetThreadDetailsBaseUrl}/api/v1/thread/pid/$pid/team/$team"
-    ipaaSClient.get(s"$path").recover { e =>
-      logger.error(e.getMessage)
-      Right(HttpResponse(500))
-    }
+    val path = s"${config.ipaasBaseUrl}/api/v1/thread/pid/$pid/team/$team"
+    ipaaSClient.get(s"$path")
   }
 }

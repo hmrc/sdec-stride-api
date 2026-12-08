@@ -74,6 +74,11 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         fail("Unexpected call to getThreadDetails method")
 
+      override def getAllThreadsForUser(pid: String, team: String)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+        fail("Unexpected call to getAllThreadsForUser method")
+
       override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
@@ -197,6 +202,11 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
             fail("Unexpected call to getThreadDetails method")
 
+          override def getAllThreadsForUser(pid: String, team: String)(using
+            hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+            fail("Unexpected call to getAllThreadsForUser method")
+
           override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
             hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
@@ -223,6 +233,11 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
             hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
             fail("Unexpected call to getThreadDetails method")
+
+          override def getAllThreadsForUser(pid: String, team: String)(using
+            hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+            fail("Unexpected call to getAllThreadsForUser method")
 
           override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
             hc: HeaderCarrier

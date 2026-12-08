@@ -42,22 +42,21 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-                                                                                   hc: HeaderCarrier
+      hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       fail("Unexpected call to createOrUpdateStaffAccess method")
   }
 
-    val underTest = new IpaasService(ipaasConnector)
+  val underTest = new IpaasService(ipaasConnector)
 
-    "facilitate a call to Ipaas to get thread details" in {
+  "facilitate a call to Ipaas to get thread details" in {
 
-      val threadReference = ThreadReference("THREAD123456AA")
+    val threadReference = ThreadReference("THREAD123456AA")
 
-      underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
-    }
+    underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
   }
 
-  ".getAllThreadsForUser" must {
+  "getAllThreadsForUser" must {
     "facilitate a call to Ipaas to get thread summaries" in {
       underTest.getAllThreadsForUser("ABC123", "Child_Benefit").futureValue mustBe Right(ipaasResponse)
     }
@@ -69,6 +68,11 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
       override def getThreadDetails(threadReference: ThreadReference)(using
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+
+      override def getAllThreadsForUser(pid: String, team: String)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+        fail("Unexpected call to getAllThreadsForUser method")
 
       override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
         hc: HeaderCarrier

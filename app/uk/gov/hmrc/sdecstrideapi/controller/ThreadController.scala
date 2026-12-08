@@ -32,6 +32,7 @@ package uk.gov.hmrc.sdecstrideapi.controller
  * limitations under the License.
  */
 
+import jakarta.inject.{Inject, Singleton}
 import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier

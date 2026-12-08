@@ -53,8 +53,8 @@ object ThreadFixtures {
   val ipaasStaffAccessFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
     HttpResponse(200, threadDetails.toString)
   )
-  val ipaasNotFound:    Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("not found", 404))
-  val ipaasServerError: Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("boom", 500))
+  val ipaasNotFound:       Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("not found", 404))
+  val ipaasServerError:    Either[UpstreamErrorResponse, HttpResponse] = Left(UpstreamErrorResponse("boom", 500))
   val ipaasSummariesFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
     HttpResponse(200, threadSummaries.toString)
   )
