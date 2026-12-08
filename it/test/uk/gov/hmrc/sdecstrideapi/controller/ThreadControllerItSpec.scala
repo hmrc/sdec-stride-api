@@ -164,7 +164,9 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
     val pid      = "ABC123"
     val team     = "Child_Benefit"
     val ipaasUrl = s"/sdec-ipaas-stub/api/v1/thread/pid/$pid/team/$team"
-    val request  = FakeRequest("GET", s"/thread/pid/$pid/team/$team").withHeaders("Authorization" -> "Bearer token")
+    val request  = FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/pid/$pid/team/$team").withHeaders(
+      "Authorization" -> "Bearer token"
+    )
 
     "return 200 with the thread summaries" in {
       val summaries = Json.arr(
@@ -232,7 +234,7 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
     }
 
     "return 401 if no bearer token is sent" in {
-      val result = route(app, FakeRequest("GET", s"/thread/pid/$pid/team/$team")).get
+      val result = route(app, FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/pid/$pid/team/$team")).get
 
       status(result) mustBe Status.UNAUTHORIZED
     }
