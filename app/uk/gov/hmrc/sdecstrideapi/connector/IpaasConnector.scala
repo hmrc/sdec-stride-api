@@ -16,15 +16,18 @@
 
 package uk.gov.hmrc.sdecstrideapi.connector
 
+import jakarta.inject.{Inject, Singleton}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
-import uk.gov.hmrc.sdecstrideapi.config.AppConfigAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
-import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
+import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 
-import javax.inject.Inject
-import scala.concurrent.{ExecutionContext, Future}
+import scala.concurrent.Future
 
 trait IpaasConnectorAlgebra {
+  def createOrUpdateStaffAccess(
+    staffAccessDetails: StaffAccessDetails
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
@@ -33,21 +36,25 @@ trait IpaasConnectorAlgebra {
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
-class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, appConfig: AppConfigAlgebra)(using
-  ec: ExecutionContext
-) extends IpaasConnectorAlgebra {
 
-  private val logger = new RequestAwareLogger(this.getClass)
+@Singleton
+class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)
+    extends IpaasConnectorAlgebra {
 
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
-    val path = s"${appConfig.iPaasGetThreadDetailsBaseUrl}/api/v1/thread/${threadReference.value}"
-    ipaaSClient.get(s"$path").recover { e =>
-      logger.error(e.getMessage)
-      Right(HttpResponse(500))
-    }
+    val path = s"${config.ipaasBaseUrl}/api/v1/thread/${threadReference.value}"
+    ipaaSClient.get(s"$path")
+  }
+
+  def createOrUpdateStaffAccess(
+    staffAccessDetails: StaffAccessDetails
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+
+    val path = s"${config.ipaasBaseUrl}/api/v1/staff"
+    ipaaSClient.put(s"$path", staffAccessDetails)
   }
 
   def getAllThreadsForUser(pid: String, team: String)(using

@@ -21,7 +21,8 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
+import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
 
 import scala.concurrent.Future
 
@@ -39,11 +40,15 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     override def getAllThreadsForUser(pid: String, team: String)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
+
+    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+                                                                                   hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to createOrUpdateStaffAccess method")
   }
 
-  val underTest = new IpaasService(ipaasConnector)
+    val underTest = new IpaasService(ipaasConnector)
 
-  ".getThreadDetails" must {
     "facilitate a call to Ipaas to get thread details" in {
 
       val threadReference = ThreadReference("THREAD123456AA")
@@ -55,6 +60,35 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
   ".getAllThreadsForUser" must {
     "facilitate a call to Ipaas to get thread summaries" in {
       underTest.getAllThreadsForUser("ABC123", "Child_Benefit").futureValue mustBe Right(ipaasResponse)
+    }
+  }
+
+  "updateStaffAccessDetails" must {
+
+    val ipaasConnector = new IpaasConnectorAlgebra {
+      override def getThreadDetails(threadReference: ThreadReference)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+
+      override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+        Future.successful(Right(ipaasResponse))
+    }
+
+    val underTest = new IpaasService(ipaasConnector)
+
+    "facilitate a call to Ipaas to update staff access details" in {
+
+      val staffAccessDetails = StaffAccessDetails(
+        pid = "12345678",
+        fullName = "Test User",
+        emailAddress = "test.user@example.com",
+        defaultRole = SDEC_VCSO_FileExchange_User,
+        allRoles = List(SDEC_VCSO_FileExchange_User)
+      )
+
+      underTest.createOrUpdateStaffAccess(staffAccessDetails).futureValue mustBe Right(ipaasResponse)
     }
   }
 

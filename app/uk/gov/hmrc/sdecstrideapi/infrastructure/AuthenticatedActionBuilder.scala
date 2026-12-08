@@ -17,11 +17,11 @@
 package uk.gov.hmrc.sdecstrideapi.infrastructure
 
 import com.nimbusds.jwt.JWTClaimsSet
+import jakarta.inject.{Inject, Singleton}
 import play.api.libs.json.{JsValue, Json}
 import play.api.mvc.*
 import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 
-import javax.inject.{Inject, Singleton}
 import scala.concurrent.Future
 
 @Singleton
