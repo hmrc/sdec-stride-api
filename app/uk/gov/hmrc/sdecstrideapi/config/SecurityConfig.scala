@@ -27,6 +27,6 @@ trait SecurityConfigAlgebra {
 class SecurityConfig @Inject() (
   configuration: Configuration
 ) extends SecurityConfigAlgebra {
-  
+
   override val bypassSecurityCheck: Boolean = configuration.get[Boolean]("security.bypassSecurityCheck")
 }

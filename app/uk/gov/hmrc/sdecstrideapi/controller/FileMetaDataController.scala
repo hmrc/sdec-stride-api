@@ -50,7 +50,7 @@ class FileMetaDataController @Inject() (
           logger.info(s"POSTing file metadata for $threadReference with $metaData")
           ipaasService.createMetaData(threadReference, metaData).withResponseHandling()
         case Left(e) =>
-          logger.warn(s"Failed to decode file meta-data: ${e.mkString("," )}")
+          logger.warn(s"Failed to decode file meta-data: ${e.mkString(",")}")
           Future.successful(BadRequest(s"Malformed file metadata body: $e"))
       }
     }

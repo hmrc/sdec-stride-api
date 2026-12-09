@@ -26,9 +26,11 @@ import uk.gov.hmrc.sdecstrideapi.infrastructure.TokenValidator
 import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.Date
 import scala.concurrent.Future
-import scala.util.{Success, Try}
+import scala.util.{Failure, Success, Try}
 
 trait BaseSpecSupport {
 
@@ -38,19 +40,25 @@ trait BaseSpecSupport {
 
   lazy val cc: ControllerComponents = stubControllerComponents()
 
-  val jwtValidator: TokenValidator = new TokenValidator {
+  class TokenValidatorStub(byPassAuth: Boolean) extends TokenValidator {
     private lazy val builder = new JWTClaimsSet.Builder()
 
-    override def validate(token: String): Try[JWTClaimsSet] = {
+    private val testClaims = builder
+      .subject("test-user")
+      .build()
 
-      val claimsSet = builder
-        .subject("joe")
-        .expirationTime(new Date(1300819380 * 1000L))
-        .claim("http://example.com/is_root", true)
-        .build()
-
-      Success(claimsSet)
-    }
+    override def validate(token: String): Try[JWTClaimsSet] =
+      if byPassAuth then {
+        if token == "valid-token" then Success(testClaims)
+        else Failure(new RuntimeException("Invalid token"))
+      } else {
+        val claimsSet = builder
+          .subject("joe")
+          .expirationTime(Date.from(Instant.now().plus(1, ChronoUnit.DAYS)))
+          .claim("http://example.com/is_root", true)
+          .build()
+        Success(claimsSet)
+      }
 
     override def getClaims: JWTClaimsSet =
       builder.build()

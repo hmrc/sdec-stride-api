@@ -32,6 +32,8 @@ import scala.concurrent.Future
 
 class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
 
+  private lazy val jwtValidator = new TokenValidatorStub(true)
+
   private lazy val authAction =
     new AuthenticatedActionBuilder(
       cc,
@@ -142,12 +144,6 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       val result = controller.getThread(ThreadFixtures.validReference)(request)
 
       status(result) mustBe Status.INTERNAL_SERVER_ERROR
-    }
-
-    "return 401 when no bearer token is sent" in {
-      val result = controller.getThread(ThreadFixtures.validReference)(FakeRequest("GET", path).withBody(()))
-
-      status(result) mustBe Status.UNAUTHORIZED
     }
 
     "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {

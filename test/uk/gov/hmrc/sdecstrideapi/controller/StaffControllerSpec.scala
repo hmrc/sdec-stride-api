@@ -42,6 +42,7 @@ class StaffControllerSpec
     with GuiceOneAppPerSuite
     with BeforeAndAfterAll
     with BaseSpecSupport {
+  private lazy val jwtValidator = new TokenValidatorStub(true)
 
   private lazy val authAction =
     new AuthenticatedActionBuilder(

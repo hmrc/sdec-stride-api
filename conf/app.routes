@@ -1,6 +1,5 @@
 # microservice specific routes
 
-GET        /get                                   uk.gov.hmrc.sdecstrideapi.controller.StrideController.getStrideUser
 GET        /api/v1/thread/:threadReference        uk.gov.hmrc.sdecstrideapi.controller.ThreadController.getThread(threadReference: String)
 POST       /api/v1/thread/:threadReference/file-meta-data   uk.gov.hmrc.sdecstrideapi.controller.FileMetaDataController.postFileMetaData(threadReference: String)
 PUT        /api/v1/staff                          uk.gov.hmrc.sdecstrideapi.controller.StaffController.createOrUpdateStaffAccess
