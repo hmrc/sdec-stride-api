@@ -32,6 +32,15 @@ object ThreadFixtures {
   val errorMessage               = "The future failed"
   val unprocessableEntityMessage = "some specific error"
 
+  val validUpdate: JsObject = Json.obj(
+    "firstName"      -> "Alice",
+    "surname"        -> "Johnson",
+    "email"          -> "alice.johnson@example.com",
+    "requestedItems" -> Json.arr("Item A", "Item B"),
+    "message"        -> "Please provide the requested documents.",
+    "requestedBy"    -> Json.obj("day" -> 15, "month" -> 3, "year" -> 2025)
+  )
+
   val ipaasThreadDetailsFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
     HttpResponse(200, threadDetails.toString)
   )
