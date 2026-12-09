@@ -53,4 +53,8 @@ final class JwtValidator @Inject() (
     processor.setJWTClaimsSetVerifier(claimsVerifier)
     Try(processor.process(token, new SecurityContext {}))
   }
+
+  override def getClaims: JWTClaimsSet =
+    val builder = JWTClaimsSet.Builder()
+    builder.build()
 }

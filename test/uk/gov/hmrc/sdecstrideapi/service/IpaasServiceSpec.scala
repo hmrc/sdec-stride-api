@@ -22,7 +22,7 @@ import org.scalatest.wordspec.AnyWordSpec
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
-import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
 
 import scala.concurrent.Future
 
@@ -42,6 +42,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         fail("Unexpected call to createOrUpdateStaffAccess method")
+
+      override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
     }
 
     val underTest = new IpaasService(ipaasConnector)
@@ -65,6 +69,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         Future.successful(Right(ipaasResponse))
+
+      override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
     }
 
     val underTest = new IpaasService(ipaasConnector)

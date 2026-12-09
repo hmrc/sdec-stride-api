@@ -1,3 +1,4 @@
+import CodeCoverageSettings.excludedFiles
 import sbt.Setting
 import scoverage.ScoverageKeys
 
@@ -12,13 +13,21 @@ object CodeCoverageSettings {
     ".*Routes.*",
     "testOnly.*",
     "testOnlyDoNotUseInAppConf.*",
-    "uk.gov.hmrc.sdecstrideapi.util"
+    ".*.models.*"
   )
 
-  val settings: Seq[Setting[_]] = Seq(
+  private val excludedFiles: Seq[String] = Seq(
+    ".*Algebra",
+    ".*.RequestAwareLogger",
+    ".*.IpaasClient",
+    ".*.DocumentationController"
+  )
+
+  val settings: Seq[Setting[?]] = Seq(
     ScoverageKeys.coverageExcludedPackages := excludedPackages.mkString(";"),
-    ScoverageKeys.coverageMinimumStmtTotal := 70,
-    ScoverageKeys.coverageFailOnMinimum := false,
+    ScoverageKeys.coverageExcludedFiles := excludedFiles.mkString(";"),
+    ScoverageKeys.coverageMinimumStmtTotal := 90,
+    ScoverageKeys.coverageFailOnMinimum := true,
     ScoverageKeys.coverageHighlighting := true
   )
 }

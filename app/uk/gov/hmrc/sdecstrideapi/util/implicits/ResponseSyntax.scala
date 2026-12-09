@@ -16,10 +16,10 @@
 
 package uk.gov.hmrc.sdecstrideapi.util.implicits
 
-import play.api.http.Status.{NOT_FOUND, OK, UNPROCESSABLE_ENTITY}
+import play.api.http.Status.{CREATED, NOT_FOUND, OK, UNPROCESSABLE_ENTITY}
 import play.api.libs.json.Json
 import play.api.mvc.Result
-import play.api.mvc.Results.{InternalServerError, NotFound, Ok, UnprocessableEntity}
+import play.api.mvc.Results.{Created, InternalServerError, NotFound, Ok, UnprocessableEntity}
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
@@ -56,6 +56,9 @@ object ResponseSyntax {
             case UNPROCESSABLE_ENTITY =>
               if httpResponse.body.isEmpty then UnprocessableEntity
               else UnprocessableEntity(httpResponse.json)
+            case CREATED =>
+              if httpResponse.body.isEmpty then Created
+              else Created(httpResponse.json)
             case _ => InternalServerError(Json.toJson(SdecErrorResponse("unexpected response found", None)))
           }
       }.recover { e =>

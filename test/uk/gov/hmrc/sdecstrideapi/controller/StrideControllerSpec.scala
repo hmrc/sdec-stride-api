@@ -33,7 +33,12 @@ import uk.gov.hmrc.sdecstrideapi.infrastructure.TokenValidator
 import java.time.Clock
 import scala.util.{Failure, Success, Try}
 
-class StrideControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite with BeforeAndAfterAll {
+class StrideControllerSpec
+    extends AnyWordSpec
+    with Matchers
+    with GuiceOneAppPerSuite
+    with BeforeAndAfterAll
+    with BaseSpecSupport {
 
   private val testClaims =
     new JWTClaimsSet.Builder()
@@ -44,6 +49,8 @@ class StrideControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPer
     override def validate(token: String): Try[JWTClaimsSet] =
       if token == "valid-token" then Success(testClaims)
       else Failure(new RuntimeException("Invalid token"))
+
+    override def getClaims: JWTClaimsSet = ???
   }
 
   override def fakeApplication(): Application =

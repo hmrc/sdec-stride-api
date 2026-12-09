@@ -45,4 +45,7 @@ object ThreadFixtures {
     UpstreamErrorResponse(unprocessableEntityMessage, 422)
   )
 
+  val ipaasCreatedFileMetaData: Either[UpstreamErrorResponse, HttpResponse] =
+    Right(HttpResponse(201, ""))
+
 }
