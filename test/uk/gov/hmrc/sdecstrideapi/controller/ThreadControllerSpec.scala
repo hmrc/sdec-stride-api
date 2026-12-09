@@ -25,7 +25,7 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.errorMessage
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
-import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, SdecErrorResponse, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, SdecErrorResponse, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import scala.concurrent.Future
@@ -41,10 +41,14 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       securityConfig
     )
 
-  private val ipaasServiceFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+  private val ipaasServiceGetDetailsFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
+
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+                                                                        hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
@@ -74,12 +78,16 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
 
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+                                                                        hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
+
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+                                                                        hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
   }
 
@@ -88,13 +96,17 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException(errorMessage))
 
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+                                                                        hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
+
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val controller = new ThreadController(cc, authAction, ipaasServiceFound)
@@ -104,6 +116,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       val request =
         FakeRequest("POST", "/thread-access")
           .withJsonBody(Json.obj("threadReference" -> "KL897865432211"))
+
+      val controller = new ThreadController(cc, authAction, ipaasServiceGetDetailsFound)
 
       val result = controller.requestAccess(request)
 
@@ -116,6 +130,9 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     val request = FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(())
 
     "return 200 with the thread details when IPaaS finds the thread" in {
+
+      val controller = new ThreadController(cc, authAction, ipaasServiceGetDetailsFound)
+
       val result = controller.getThread(ThreadFixtures.validReference)(request)
 
       status(result) mustBe Status.OK
@@ -123,6 +140,23 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     }
 
     "return 404 when IPaaS does not find the thread" in {
+
+      val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+        override def getThreadDetails(threadReference: ThreadReference)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
+
+        override def createThread(createThreadRequest: CreateThreadRequest)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
+
+        def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to createOrUpdateStaffAccess method")
+
+      }
+
       val controller = new ThreadController(cc, authAction, ipaasServiceNotFound)
 
       val result = controller.getThread(ThreadFixtures.validReference)(request)
@@ -132,6 +166,9 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     }
 
     "return 400 when the thread reference is badly formatted" in {
+
+      val controller = new ThreadController(cc, authAction, ipaasServiceGetDetailsFound)
+
       val result = controller.getThread(ThreadFixtures.invalidReference)(request)
 
       status(result) mustBe Status.BAD_REQUEST
@@ -139,9 +176,94 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     }
 
     "return 500 when IPaaS fails" in {
+      val ipaasServiceFailing: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+        override def getThreadDetails(threadReference: ThreadReference)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
+
+        override def createThread(createThreadRequest: CreateThreadRequest)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
+
+        def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to createOrUpdateStaffAccess method")
+      }
+
       val controller = new ThreadController(cc, authAction, ipaasServiceFailing)
 
       val result = controller.getThread(ThreadFixtures.validReference)(request)
+
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
+    }
+
+    "return 401 when no bearer token is sent" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceGetDetailsFound)
+
+      val result = controller.getThread(ThreadFixtures.validReference)(FakeRequest("GET", path).withBody(()))
+
+      status(result) mustBe Status.UNAUTHORIZED
+    }
+  }
+
+  "POST /api/v1/thread" must {
+    val path          = s"/api/v1/thread"
+    val validJsonBody = Json.toJson(CreateThreadRequest("PID1", "TEAM1"))
+    val request       = FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(validJsonBody)
+
+    "return 200 with the thread details when IPaaS finds the thread" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceCreateThreadSuccess)
+      val result     = controller.createThread(request)
+
+      status(result) mustBe Status.OK
+      contentAsJson(result) mustBe ThreadFixtures.threadDetails
+    }
+
+    "return 404 when IPaaS does not find the thread" in {
+      val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+        override def getThreadDetails(threadReference: ThreadReference)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+
+        override def createThread(createThreadRequest: CreateThreadRequest)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
+
+        def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to createOrUpdateStaffAccess method")
+
+      }
+
+      val controller = new ThreadController(cc, authAction, ipaasServiceNotFound)
+
+      val result = controller.createThread(request)
+
+      status(result) mustBe Status.NOT_FOUND
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Thread not found"))
+    }
+
+    "return 500 when IPaaS fails" in {
+      val ipaasServiceFailing: IpaasServiceAlgebra = new IpaasServiceAlgebra {
+        override def getThreadDetails(threadReference: ThreadReference)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+
+        override def createThread(createThreadRequest: CreateThreadRequest)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
+
+        def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to createOrUpdateStaffAccess method")
+      }
+
+      val controller = new ThreadController(cc, authAction, ipaasServiceFailing)
+
+      val result = controller.createThread(request)
 
       status(result) mustBe Status.INTERNAL_SERVER_ERROR
     }
@@ -154,6 +276,14 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       status(result) mustBe Status.INTERNAL_SERVER_ERROR
       contentAsJson(result) mustBe Json.toJson(SdecErrorResponse(errorMessage, Some(500)))
     }
+
+    "return 401 when no bearer token is sent" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceCreateThreadSuccess)
+      val result     = controller.createThread(FakeRequest("GET", path).withBody(validJsonBody))
+
+      status(result) mustBe Status.UNAUTHORIZED
+    }
+
   }
 
 }

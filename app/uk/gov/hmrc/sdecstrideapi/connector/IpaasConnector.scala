@@ -21,17 +21,23 @@ import play.api.Logging
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, StaffAccessDetails, ThreadReference}
 
 import scala.concurrent.Future
 
 trait IpaasConnectorAlgebra {
+  def getThreadDetails(
+    threadReference: ThreadReference
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
+  def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
   def createOrUpdateStaffAccess(
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
-  def getThreadDetails(
-    threadReference: ThreadReference
-  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
   def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
     hc: HeaderCarrier
@@ -51,9 +57,19 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasCo
     ipaaSClient.get(s"$path")
   }
 
+  def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+
+    val path = s"${config.ipaasBaseUrl}/api/v1/thread"
+    logger.info(s"POST createThread: $path: $createThreadRequest")
+    ipaaSClient.post(s"$path", createThreadRequest)
+  }
+
   def createOrUpdateStaffAccess(
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+
     val path = s"${config.ipaasBaseUrl}/api/v1/staff"
     logger.info(s"PUT staff: $path: $staffAccessDetails")
     ipaaSClient.put(s"$path", staffAccessDetails)

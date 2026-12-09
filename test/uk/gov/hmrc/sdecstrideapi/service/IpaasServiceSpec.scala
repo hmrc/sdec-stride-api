@@ -23,6 +23,7 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
 import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, StaffAccessDetails, ThreadReference}
 
 import scala.concurrent.Future
 
@@ -38,6 +39,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
+      override def createThread(createThreadRequest: CreateThreadRequest)(using
+                                                                          hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
+
       override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
@@ -48,7 +53,9 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
     }
 
-    val underTest = new IpaasService(ipaasConnector)
+  val underTest = new IpaasService(ipaasConnector)
+
+  "getThreadDetails" must {
 
     "facilitate a call to Ipaas to get thread details" in {
 
@@ -58,12 +65,26 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     }
   }
 
+  "postCreateThread" must {
+    "facilitate a call to Ipaas to create a new thread" in {
+
+      val threadReference = CreateThreadRequest("pid1", "team1")
+
+      underTest.createThread(threadReference).futureValue mustBe Right(ipaasResponse)
+    }
+  }
+
   "updateStaffAccessDetails" must {
 
     val ipaasConnector = new IpaasConnectorAlgebra {
       override def getThreadDetails(threadReference: ThreadReference)(using
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+
+      override def createThread(createThreadRequest: CreateThreadRequest)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+        fail("Unexpected call to createThread method")
 
       override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
         hc: HeaderCarrier
