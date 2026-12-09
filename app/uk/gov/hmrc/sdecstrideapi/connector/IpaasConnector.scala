@@ -17,9 +17,10 @@
 package uk.gov.hmrc.sdecstrideapi.connector
 
 import jakarta.inject.{Inject, Singleton}
+import play.api.Logging
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference, ThreadUpdate}
 
 import scala.concurrent.Future
 
@@ -31,11 +32,17 @@ trait IpaasConnectorAlgebra {
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
+  def updateThread(
+    threadReference: ThreadReference,
+    threadUpdate:    ThreadUpdate
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 
 @Singleton
 class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasConfigAlgebra)
-    extends IpaasConnectorAlgebra {
+    extends IpaasConnectorAlgebra
+    with Logging {
 
   def getThreadDetails(
     threadReference: ThreadReference
@@ -51,5 +58,14 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasCo
 
     val path = s"${config.ipaasBaseUrl}/api/v1/staff"
     ipaaSClient.put(s"$path", staffAccessDetails)
+  }
+
+  def updateThread(
+    threadReference: ThreadReference,
+    threadUpdate:    ThreadUpdate
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+
+    val path = s"${config.ipaasBaseUrl}/api/v1/thread/${threadReference.value}"
+    ipaaSClient.put(path, threadUpdate)
   }
 }

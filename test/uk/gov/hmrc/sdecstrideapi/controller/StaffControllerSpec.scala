@@ -34,7 +34,7 @@ import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
-import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails, ThreadReference, ThreadUpdate}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import java.util.Date
@@ -73,6 +73,10 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         fail("Unexpected call to getThreadDetails method")
+
+      override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
       override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
         hc: HeaderCarrier
@@ -197,6 +201,10 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
             fail("Unexpected call to getThreadDetails method")
 
+          override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+            hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
+
           override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
             hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
@@ -223,6 +231,10 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
             hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
             fail("Unexpected call to getThreadDetails method")
+
+          override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+            hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
           override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
             hc: HeaderCarrier
