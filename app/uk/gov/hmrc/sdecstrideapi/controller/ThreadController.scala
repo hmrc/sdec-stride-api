@@ -67,9 +67,9 @@ class ThreadController @Inject() (
             case Right(threadUpdate) =>
               ipaasService
                 .updateThread(validReference, threadUpdate)
-                .map(toUpdateResult(_))
+                .map(toUpdateResult)
                 .recover { e =>
-                  logger.error(s"Unexpected error updating thread: ${e.getClass.getSimpleName}")
+                  logger.error(s"Unexpected error updating thread", e)
                   InternalServerError(Json.toJson(SdecErrorResponse("unexpected error")))
                 }
           }
@@ -77,7 +77,7 @@ class ThreadController @Inject() (
 
     }
 
-  private def toUpdateResult(response: Either[UpstreamErrorResponse, HttpResponse])(using HeaderCarrier): Result =
+  private def toUpdateResult(response: Either[UpstreamErrorResponse, HttpResponse]): Result =
     response match {
       case Right(httpResponse) =>
         if httpResponse.body.isEmpty then Ok else Ok(httpResponse.json)
