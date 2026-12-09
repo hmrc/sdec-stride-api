@@ -16,20 +16,17 @@
 
 package uk.gov.hmrc.sdecstrideapi.service
 
-import org.scalatest.EitherValues
-import org.scalatest.concurrent.ScalaFutures
+import org.scalatest.concurrent.ScalaFutures.convertScalaFuture
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
-import play.api.http.Status
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
-import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference, ThreadUpdate}
 
-import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
-class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with EitherValues {
+class IpaasServiceSpec extends AnyWordSpec with Matchers {
 
   implicit val hc: HeaderCarrier = HeaderCarrier()
 
@@ -40,9 +37,17 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
+    override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
+
     override def createThread(createThreadRequest: CreateThreadRequest)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
+
+    override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def getAllThreadsForUser(pid: String, team: String)(using
       hc: HeaderCarrier
@@ -60,11 +65,13 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
 
   val underTest = new IpaasService(ipaasConnector)
 
-  "facilitate a call to Ipaas to get thread details" in {
+  "getThreadDetails" must {
+    "facilitate a call to Ipaas to get thread details" in {
 
-    val threadReference = ThreadReference("THREAD123456AA")
+      val threadReference = ThreadReference("THREAD123456AA")
 
-    underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
+      underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
+    }
   }
 
   "getAllThreadsForUser" must {
@@ -105,6 +112,15 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
       val createThreadRequest = CreateThreadRequest("pid1", "team1")
 
       underTest.createThread(createThreadRequest).futureValue mustBe Right(ipaasResponse)
+    }
+  }
+
+  "updateThread" must {
+    "facilitate a call to Ipaas to update the thread" in {
+      val threadReference = ThreadReference("THREAD123456AA")
+      val update = ThreadUpdate(None, None, None, None, None, None, List("Item A"), "Hello", RequestedBy(15, 3, 2025))
+
+      underTest.updateThread(threadReference, update).futureValue mustBe Right(ipaasResponse)
     }
   }
 

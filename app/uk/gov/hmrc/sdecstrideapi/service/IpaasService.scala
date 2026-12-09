@@ -21,6 +21,7 @@ import play.api.Logging
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference, ThreadUpdate}
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -33,6 +34,10 @@ trait IpaasServiceAlgebra {
   def createThread(createThreadRequest: CreateThreadRequest)(using
     hc: HeaderCarrier,
     ex: ExecutionContext
+  ): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
+  def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+                                                                                 hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
   def getAllThreadsForUser(pid: String, team: String)(using
@@ -69,6 +74,12 @@ class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends Ipaas
   ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
 
     ipaasConnector.getAllThreadsForUser(pid, team)
+
+  def updateThread(
+    threadReference: ThreadReference,
+    threadUpdate:    ThreadUpdate
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+    ipaasConnector.updateThread(threadReference, threadUpdate)
 
   def createOrUpdateStaffAccess(
     staffAccessDetails: StaffAccessDetails

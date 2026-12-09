@@ -173,7 +173,15 @@ class StaffControllerSpec
           ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
+
+          override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+                                                                                                  hc: HeaderCarrier
+          ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
+
       }
+      }
+
+
 
       val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
 
@@ -195,6 +203,10 @@ class StaffControllerSpec
           ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           fail("Unexpected call to getAllThreadsForUser method")
+
+        override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+                                                                                                hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
           hc: HeaderCarrier,

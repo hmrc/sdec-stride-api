@@ -80,6 +80,30 @@ class ThreadController @Inject() (
       }
     }
 
+  def updateThread(threadReference: String): Action[JsValue] =
+    authAction.async { request =>
+      given HeaderCarrier = hc(request)
+
+      ThreadReference.from(threadReference) match {
+        case Left(error) =>
+          Future.successful(BadRequest(Json.toJson(SdecErrorResponse(error))))
+        case Right(validReference) =>
+          request.bodyAs[ThreadUpdate] match {
+            case Left(_) =>
+              Future.successful(BadRequest(Json.toJson(SdecErrorResponse("Invalid request body"))))
+            case Right(threadUpdate) =>
+              ipaasService
+                .updateThread(validReference, threadUpdate)
+                .map(toUpdateResult(_))
+                .recover { e =>
+                  logger.error(s"Unexpected error updating thread: ${e.getClass.getSimpleName}")
+                  InternalServerError(Json.toJson(SdecErrorResponse("unexpected error")))
+                }
+          }
+      }
+
+    }
+
   def getAllThreadsForUser(pid: String, team: String): Action[Unit] =
     authAction.asyncWithoutBody { request =>
       given HeaderCarrier = hc(request)
@@ -99,4 +123,16 @@ class ThreadController @Inject() (
       }
     }
 
+  private def toUpdateResult(response: Either[UpstreamErrorResponse, HttpResponse])(using HeaderCarrier): Result =
+    response match {
+      case Right(httpResponse) =>
+        if httpResponse.body.isEmpty then Ok else Ok(httpResponse.json)
+      case Left(upstream) if upstream.statusCode == NOT_FOUND =>
+        NotFound(Json.toJson(SdecErrorResponse("Thread not found")))
+      case Left(upstream) if upstream.statusCode == BAD_REQUEST =>
+        BadRequest(Json.toJson(SdecErrorResponse("Invalid request")))
+      case Left(upstream) =>
+        logger.error(s"IPaaS thread update failed with status ${upstream.statusCode}")
+        InternalServerError(Json.toJson(SdecErrorResponse("Unable to update thread", Some(upstream.statusCode))))
+    }
 }
