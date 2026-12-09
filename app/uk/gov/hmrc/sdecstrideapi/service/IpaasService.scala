@@ -32,8 +32,8 @@ trait IpaasServiceAlgebra {
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
   def createThread(createThreadRequest: CreateThreadRequest)(using
-    hc: HeaderCarrier,
-    ex: ExecutionContext
+                                                             hc: HeaderCarrier,
+                                                             ex: ExecutionContext
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
   def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using

@@ -38,19 +38,19 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-      hc: HeaderCarrier
+                                                                                            hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def createThread(createThreadRequest: CreateThreadRequest)(using
-      hc: HeaderCarrier
+                                                                        hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-      hc: HeaderCarrier
+                                                                                            hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+                                                                 hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using

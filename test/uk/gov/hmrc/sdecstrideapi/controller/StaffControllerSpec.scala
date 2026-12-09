@@ -80,10 +80,10 @@ class StaffControllerSpec
         basePutRequest
           .withJsonBody(
             Json.obj(
-              "fullName"     -> "Jane Doe",
+              "fullName" -> "Jane Doe",
               "emailAddress" -> "jane.doe@example.com",
-              "defaultRole"  -> "USER",
-              "allRoles"     -> "USER, ADMIN"
+              "defaultRole" -> "USER",
+              "allRoles" -> "USER, ADMIN"
             )
           )
 
@@ -97,10 +97,10 @@ class StaffControllerSpec
         basePutRequest
           .withJsonBody(
             Json.obj(
-              "pid"          -> "123456",
+              "pid" -> "123456",
               "emailAddress" -> "jane.doe@example.com",
-              "defaultRole"  -> "USER",
-              "allRoles"     -> "USER, ADMIN"
+              "defaultRole" -> "USER",
+              "allRoles" -> "USER, ADMIN"
             )
           )
 
@@ -114,10 +114,10 @@ class StaffControllerSpec
         basePutRequest
           .withJsonBody(
             Json.obj(
-              "pid"         -> "123456",
-              "fullName"    -> "Jane Doe",
+              "pid" -> "123456",
+              "fullName" -> "Jane Doe",
               "defaultRole" -> "USER",
-              "allRoles"    -> "USER, ADMIN"
+              "allRoles" -> "USER, ADMIN"
             )
           )
 
@@ -131,10 +131,10 @@ class StaffControllerSpec
         basePutRequest
           .withJsonBody(
             Json.obj(
-              "pid"          -> "123456",
-              "fullName"     -> "Jane Doe",
+              "pid" -> "123456",
+              "fullName" -> "Jane Doe",
               "emailAddress" -> "jane.doe@example.com",
-              "allRoles"     -> "USER, ADMIN"
+              "allRoles" -> "USER, ADMIN"
             )
           )
 
@@ -148,10 +148,10 @@ class StaffControllerSpec
         basePutRequest
           .withJsonBody(
             Json.obj(
-              "pid"          -> "123456",
-              "fullName"     -> "Jane Doe",
+              "pid" -> "123456",
+              "fullName" -> "Jane Doe",
               "emailAddress" -> "jane.doe@example.com",
-              "defaultRole"  -> "USER"
+              "defaultRole" -> "USER"
             )
           )
 
@@ -163,14 +163,14 @@ class StaffControllerSpec
     "return a 422 status code with the error message if ipaas returns a 422" in {
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
         override def getAllThreadsForUser(pid: String, team: String)(using
-          hc: HeaderCarrier,
-          ex: ExecutionContext
+                                                                     hc: HeaderCarrier,
+                                                                     ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           fail("Unexpected call to getAllThreadsForUser method")
 
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-          hc: HeaderCarrier,
-          ex: ExecutionContext
+                                                                                       hc: HeaderCarrier,
+                                                                                       ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
 
@@ -179,15 +179,14 @@ class StaffControllerSpec
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
       }
-      }
+    }
 
 
+    val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
 
-      val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
-
-      val request =
-        basePutRequest
-          .withJsonBody(validStaffAccessDetailsJson)
+    val request =
+      basePutRequest
+        .withJsonBody(validStaffAccessDetailsJson)
 
       val result = call(controller.createOrUpdateStaffAccess, request)
 

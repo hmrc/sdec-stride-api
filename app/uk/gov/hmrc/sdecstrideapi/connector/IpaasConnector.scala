@@ -39,7 +39,7 @@ trait IpaasConnectorAlgebra {
 
   def updateThread(
                     threadReference: ThreadReference,
-                    threadUpdate:    ThreadUpdate
+                    threadUpdate: ThreadUpdate
                   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
   def getAllThreadsForUser(pid: String, team: String)(using
@@ -91,7 +91,7 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasCo
 
   def updateThread(
                     threadReference: ThreadReference,
-                    threadUpdate:    ThreadUpdate
+                    threadUpdate: ThreadUpdate
                   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
 
     val path = s"${config.ipaasBaseUrl}/api/v1/thread/${threadReference.value}"

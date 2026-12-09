@@ -169,8 +169,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
   private val ipaasServiceReturningFailedFuture: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier,
-      ex: ExecutionContext
+                                                                    hc: HeaderCarrier,
+                                                                    ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException(errorMessage))
 
     override def createThread(createThreadRequest: CreateThreadRequest)(using
