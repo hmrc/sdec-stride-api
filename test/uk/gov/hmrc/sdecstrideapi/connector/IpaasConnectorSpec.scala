@@ -24,7 +24,7 @@ import play.api.libs.json.Writes
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
-import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, StaffAccessDetails, ThreadReference}
 
 import java.util.concurrent.Executors
 import scala.concurrent.{ExecutionContext, ExecutionContextExecutorService, Future}

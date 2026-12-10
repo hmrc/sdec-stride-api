@@ -23,7 +23,7 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.config.SecurityConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.infrastructure.TokenValidator
-import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import java.time.Instant
@@ -71,6 +71,10 @@ trait BaseSpecSupport {
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
+
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier

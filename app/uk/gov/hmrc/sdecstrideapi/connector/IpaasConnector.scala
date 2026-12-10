@@ -20,7 +20,7 @@ import jakarta.inject.{Inject, Singleton}
 import play.api.Logging
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, StaffAccessDetails, ThreadReference}
 
 import scala.concurrent.Future
 
@@ -55,6 +55,15 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasCo
     ipaaSClient.get(s"$path")
   }
 
+  override def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
+
+    val path = s"${config.ipaasBaseUrl}/api/v1/thread"
+    logger.info(s"POST createThread: $path: $createThreadRequest")
+    ipaaSClient.post(s"$path", createThreadRequest)
+  }
+
   def createOrUpdateStaffAccess(
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] = {
@@ -71,4 +80,5 @@ class IpaasConnector @Inject() (ipaaSClient: IpaasClientAlgebra, config: IpaasCo
     logger.info(s"POST file-metadata: $path: $metaData")
     ipaaSClient.post(path, metaData)
   }
+
 }
