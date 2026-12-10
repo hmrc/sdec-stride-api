@@ -17,7 +17,7 @@
 package uk.gov.hmrc.sdecstrideapi.controller
 
 import com.github.tomakehurst.wiremock.client.WireMock
-import com.github.tomakehurst.wiremock.client.WireMock.{aResponse, getRequestedFor, urlEqualTo}
+import com.github.tomakehurst.wiremock.client.WireMock.{aResponse, getRequestedFor, urlEqualTo, urlMatching}
 import com.nimbusds.jwt.JWTClaimsSet
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
@@ -214,6 +214,27 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
 
       status(result) mustBe Status.BAD_REQUEST
       contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid pid or team"))
+    }
+
+    "return 400 without calling IPaaS when the team is an unresolved variable" in {
+      val request = FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/pid/$pid/team/%7B%7Bteam%7D%7D")
+        .withHeaders("Authorization" -> "Bearer token")
+
+      val result = route(app, request).get
+
+      status(result) mustBe Status.BAD_REQUEST
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid team"))
+      server.verify(0, getRequestedFor(urlMatching("/sdec-ipaas-stub/.*")))
+    }
+
+    "return 400 without calling IPaaS when the team is blank" in {
+      val request = FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/pid/$pid/team/%20")
+        .withHeaders("Authorization" -> "Bearer token")
+
+      val result = route(app, request).get
+
+      status(result) mustBe Status.BAD_REQUEST
+      server.verify(0, getRequestedFor(urlMatching("/sdec-ipaas-stub/.*")))
     }
 
     "return 404 when IPaaS cannot find the pid or team" in {

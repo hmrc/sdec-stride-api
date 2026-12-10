@@ -38,7 +38,7 @@ import play.api.mvc.{Action, AnyContent, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
-import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, ThreadReference, WorkspaceQuery}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.withResponseHandling
 
@@ -70,13 +70,18 @@ class ThreadController @Inject() (
     authAction.asyncWithoutBody { request =>
       given HeaderCarrier = hc(request)
 
-      ipaasService.getAllThreadsForUser(pid, team).flatMap {
-        case Left(upstreamError) if upstreamError.statusCode == NOT_FOUND =>
-          Future.successful(NotFound(Json.toJson(SdecErrorResponse("Pid or team not found"))))
-        case Left(upstreamError) if upstreamError.statusCode == BAD_REQUEST =>
-          Future.successful(BadRequest(Json.toJson(SdecErrorResponse("Invalid pid or team"))))
-        case response =>
-          Future.successful(response).withResponseHandling()
+      WorkspaceQuery.from(pid, team) match {
+        case Left(error) =>
+          Future.successful(BadRequest(Json.toJson(SdecErrorResponse(error))))
+        case Right(query) =>
+          ipaasService.getAllThreadsForUser(query.pid, query.team).flatMap {
+            case Left(upstreamError) if upstreamError.statusCode == NOT_FOUND =>
+              Future.successful(NotFound(Json.toJson(SdecErrorResponse("Pid or team not found"))))
+            case Left(upstreamError) if upstreamError.statusCode == BAD_REQUEST =>
+              Future.successful(BadRequest(Json.toJson(SdecErrorResponse("Invalid pid or team"))))
+            case response =>
+              Future.successful(response).withResponseHandling()
+          }
       }
     }
 

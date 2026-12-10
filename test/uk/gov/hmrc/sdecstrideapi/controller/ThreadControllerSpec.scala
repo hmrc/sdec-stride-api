@@ -229,6 +229,26 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
       contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid pid or team"))
     }
 
+    "return 400 without calling IPaaS when the team is invalid" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceReturningFailedFuture)
+
+      List("", " ", "{{team}}", "Child/Benefit", "../staff").foreach { badTeam =>
+        val result = controller.getAllThreadsForUser(ThreadFixtures.validPid, badTeam)(request)
+        status(result) mustBe Status.BAD_REQUEST
+        contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid team"))
+      }
+    }
+
+    "return 400 without calling IPaaS when the pid is invalid" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceReturningFailedFuture)
+
+      List("", " ", "{{pid}}", "AB/C").foreach { badPid =>
+        val result = controller.getAllThreadsForUser(badPid, ThreadFixtures.validTeam)(request)
+        status(result) mustBe Status.BAD_REQUEST
+        contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid pid"))
+      }
+    }
+
     "return 500 when IPaaS fails" in {
       val controller = new ThreadController(cc, authAction, ipaasServiceFailing)
       val result     = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(request)
