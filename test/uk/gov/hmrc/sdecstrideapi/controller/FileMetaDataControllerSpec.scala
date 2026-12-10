@@ -16,16 +16,11 @@
 
 package uk.gov.hmrc.sdecstrideapi.controller
 
-import org.apache.pekko.actor.ActorSystem
-import org.apache.pekko.stream.Materializer
-import org.scalatest.BeforeAndAfterAll
 import org.scalatest.matchers.must.Matchers.mustBe
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
-import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.http.Status
-import play.api.libs.json.{JsObject, Json}
-import play.api.mvc.AnyContentAsEmpty
+import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
@@ -157,7 +152,7 @@ class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpec
   }
 
   private given ExecutionContext = cc.executionContext
-  private val controller         = new FileMetaDataController(cc, authAction, ipaasServiceFound)
+  new FileMetaDataController(cc, authAction, ipaasServiceFound)
 
   "POST /thread/:threadReference/file-meta-data" must {
     val path    = s"/thread/${ThreadFixtures.validReference}/file-meta-data"

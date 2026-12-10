@@ -16,9 +16,9 @@
 
 package uk.gov.hmrc.sdecstrideapi
 
-import play.api.libs.json.{JsArray, JsObject, Json}
+import play.api.libs.json.{JsArray, JsObject, JsValue, Json}
 import uk.gov.hmrc.http.{HttpResponse, UpstreamErrorResponse}
-import uk.gov.hmrc.sdecstrideapi.model.ThreadReference
+import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, ThreadReference}
 
 object ThreadFixtures {
 
@@ -46,14 +46,16 @@ object ThreadFixtures {
     )
   )
 
-  val validFileMetaData: JsObject = Json.obj(
-    "filename"  -> "driving_licence",
-    "filesize"  -> 1024,
-    "filetype"  -> ".pdf",
-    "objectKey" -> "object001",
-    "etag"      -> "etag001",
-    "s3Bucket"  -> "bucket001"
+  val validFileMetaData: FileMetaData = FileMetaData(
+    filename = "driving_licence",
+    filesize = 1024,
+    filetype = ".pdf",
+    objectKey = "object001",
+    etag = "etag001",
+    s3Bucket = "bucket001"
   )
+
+  val validFileMetaDataJson: JsValue = Json.toJson(validFileMetaData)
 
   val ipaasThreadDetailsFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
     HttpResponse(200, threadDetails.toString)
