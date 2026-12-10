@@ -22,4 +22,6 @@ import scala.util.Try
 
 trait TokenValidator {
   def validate(token: String): Try[JWTClaimsSet]
+
+  def getClaims: JWTClaimsSet
 }

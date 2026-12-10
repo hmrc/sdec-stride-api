@@ -15,8 +15,6 @@
  */
 
 package uk.gov.hmrc.sdecstrideapi.controller
-
-import com.nimbusds.jwt.JWTClaimsSet
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.http.Status
@@ -26,35 +24,21 @@ import play.api.test.Helpers.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.errorMessage
-import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
-import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
+import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, SdecErrorResponse, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
-import java.util.Date
 import scala.concurrent.Future
-import scala.util.{Success, Try}
 
-class ThreadControllerSpec extends AnyWordSpec with Matchers {
+class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
 
-  private lazy val cc = stubControllerComponents()
-
-  private val jwtValidator = new TokenValidator {
-    override def validate(token: String): Try[JWTClaimsSet] = {
-
-      val claimsSet = new JWTClaimsSet.Builder()
-        .subject("joe")
-        .expirationTime(new Date(1300819380 * 1000L))
-        .claim("http://example.com/is_root", true)
-        .build()
-
-      Success(claimsSet)
-    }
-  }
+  private lazy val jwtValidator = new TokenValidatorStub(true)
 
   private lazy val authAction =
     new AuthenticatedActionBuilder(
       cc,
-      jwtValidator
+      jwtValidator,
+      securityConfig
     )
 
   private val ipaasServiceFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -70,6 +54,9 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
+    override def createMetaData(thread: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
   }
 
   private val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -84,6 +71,10 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+
+    override def createMetaData(thread: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
   }
 
   private val ipaasServiceFailing: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -126,6 +117,10 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+
+    override def createMetaData(thread: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
   }
 
   private val ipaasServiceReturningFailedFuture: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -140,6 +135,10 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers {
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+
+    override def createMetaData(thread: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
   }
 
   private val controller = new ThreadController(cc, authAction, ipaasServiceFound)

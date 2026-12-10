@@ -17,10 +17,12 @@
 package uk.gov.hmrc.sdecstrideapi.service
 
 import jakarta.inject.Inject
+import play.api.Logging
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
 
+import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
 trait IpaasServiceAlgebra {
@@ -35,9 +37,13 @@ trait IpaasServiceAlgebra {
   def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
+  def createMetaData(thread: String, metaData: FileMetaData)(using
+    hc: HeaderCarrier
+  ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 }
 
-class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends IpaasServiceAlgebra {
+class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends IpaasServiceAlgebra with Logging {
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
@@ -53,4 +59,15 @@ class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends Ipaas
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
     ipaasConnector.createOrUpdateStaffAccess(staffAccessDetails)
+
+  override def createMetaData(thread: String, metaData: FileMetaData)(using
+    hc: HeaderCarrier
+  ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+    for {
+      result <- ipaasConnector.createFileMetaData(thread, metaData)
+      _ =
+        if result.isLeft then logger.warn(s"Failed to POST file meta-data for $thread with $metaData: $result")
+        else logger.info(s"Success to POST file meta-data for $thread")
+    } yield result
+
 }

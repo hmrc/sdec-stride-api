@@ -16,7 +16,6 @@
 
 package uk.gov.hmrc.sdecstrideapi.controller
 
-import com.nimbusds.jwt.JWTClaimsSet
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
 import org.scalatest.BeforeAndAfterAll
@@ -25,54 +24,38 @@ import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.http.Status
-import play.api.libs.json.JsObject
-import play.api.libs.json.Json
+import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.AnyContentAsEmpty
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
-import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, TokenValidator}
-import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
+import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
-import java.util.Date
 import scala.concurrent.Future
-import scala.util.{Success, Try}
 
-class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerSuite with BeforeAndAfterAll {
-  private lazy val cc = stubControllerComponents()
-
-  private val jwtValidator = new TokenValidator {
-    override def validate(token: String): Try[JWTClaimsSet] = {
-
-      val claimsSet = new JWTClaimsSet.Builder()
-        .subject("joe")
-        .expirationTime(new Date(1300819380 * 1000L))
-        .claim("http://example.com/is_root", true)
-        .build()
-
-      Success(claimsSet)
-    }
-  }
+class StaffControllerSpec
+    extends AnyWordSpec
+    with Matchers
+    with GuiceOneAppPerSuite
+    with BeforeAndAfterAll
+    with BaseSpecSupport {
+  private lazy val jwtValidator = new TokenValidatorStub(true)
 
   private lazy val authAction =
     new AuthenticatedActionBuilder(
       cc,
-      jwtValidator
+      jwtValidator,
+      securityConfig
     )
 
   given system: ActorSystem = ActorSystem("test-system")
 
   given Materializer = Materializer(system)
 
-  val successReturningIpaasService: IpaasServiceAlgebra =
-    new IpaasServiceAlgebra {
-      override def getThreadDetails(threadReference: ThreadReference)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-        fail("Unexpected call to getThreadDetails method")
+  val iPaaSStub = new IPaaSServiceStub()
 
       override def getAllThreadsForUser(pid: String, team: String)(using
         hc: HeaderCarrier
@@ -85,7 +68,7 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
         Future.successful(ThreadFixtures.ipaasStaffAccessFound)
     }
 
-  private val controller = new StaffController(cc, authAction, successReturningIpaasService)
+  private val controller = new StaffController(cc, authAction, iPaaSStub)
 
   val validStaffAccessDetailsJson: JsObject = Json.obj(
     "pid"          -> "123456",
@@ -195,23 +178,17 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
     }
 
     "return a 422 status code with the error message if ipaas returns a 422" in {
-      val unprocessableEntityIpaasService: IpaasServiceAlgebra =
-        new IpaasServiceAlgebra {
-          override def getThreadDetails(threadReference: ThreadReference)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            fail("Unexpected call to getThreadDetails method")
-
-          override def getAllThreadsForUser(pid: String, team: String)(using
+      val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
+        override def getAllThreadsForUser(pid: String, team: String)(using
             hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
             fail("Unexpected call to getAllThreadsForUser method")
 
           override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
-        }
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
+      }
 
       val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
 
@@ -227,23 +204,17 @@ class StaffControllerSpec extends AnyWordSpec with Matchers with GuiceOneAppPerS
 
     "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {
       val errorMessage = "This future should fail"
-      val unprocessableEntityIpaasService: IpaasServiceAlgebra =
-        new IpaasServiceAlgebra {
-          override def getThreadDetails(threadReference: ThreadReference)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            fail("Unexpected call to getThreadDetails method")
-
-          override def getAllThreadsForUser(pid: String, team: String)(using
+      val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
+        override def getAllThreadsForUser(pid: String, team: String)(using
             hc: HeaderCarrier
           ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
             fail("Unexpected call to getAllThreadsForUser method")
 
           override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            Future.failed(new RuntimeException(errorMessage))
-        }
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          Future.failed(new RuntimeException(errorMessage))
+      }
 
       val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
 

@@ -14,24 +14,19 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.sdecstrideapi.controller
+package uk.gov.hmrc.sdecstrideapi.config
 
 import jakarta.inject.{Inject, Singleton}
-import play.api.mvc.{Action, ControllerComponents}
-import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
-import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
+import play.api.Configuration
 
-import scala.concurrent.Future
+trait SecurityConfigAlgebra {
+  val bypassSecurityCheck: Boolean
+}
 
-@Singleton()
-class StrideController @Inject() (
-  cc:         ControllerComponents,
-  authAction: AuthenticatedActionBuilder
-) extends BackendController(cc) {
+@Singleton
+class SecurityConfig @Inject() (
+  configuration: Configuration
+) extends SecurityConfigAlgebra {
 
-  def getStrideUser: Action[Unit] =
-    authAction.asyncWithoutBody { _ =>
-      Future.successful(Ok(s"Hello customer"))
-    }
-
+  override val bypassSecurityCheck: Boolean = configuration.get[Boolean]("security.bypassSecurityCheck")
 }

@@ -30,6 +30,7 @@ class Module extends AbstractModule {
     bind(classOf[AppConfigAlgebra]).to(classOf[AppConfig]).asEagerSingleton()
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone)
     bind(classOf[JwtConfigAlgebra]).to(classOf[GovOneJwtConfig])
+    bind(classOf[SecurityConfigAlgebra]).to(classOf[SecurityConfig])
     bind(classOf[TokenValidator]).to(classOf[JwtValidator])
     bind(classOf[IpaasConfigAlgebra]).to(classOf[IpaasConfig])
     bind(classOf[IpaasServiceAlgebra]).to(classOf[IpaasService])
