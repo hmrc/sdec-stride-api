@@ -30,6 +30,10 @@ trait IpaasServiceAlgebra {
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
+  def createThread(createThreadRequest: CreateThreadRequest)(using
+    hc: HeaderCarrier
+  ): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
   def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
@@ -43,7 +47,14 @@ class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends Ipaas
   def getThreadDetails(
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+
     ipaasConnector.getThreadDetails(threadReference)
+
+  def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+
+    ipaasConnector.createThread(createThreadRequest)
 
   def createOrUpdateStaffAccess(
     staffAccessDetails: StaffAccessDetails

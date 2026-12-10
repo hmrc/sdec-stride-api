@@ -58,6 +58,15 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     }
   }
 
+  "postCreateThread" must {
+    "facilitate a call to Ipaas to create a new thread" in {
+
+      val threadReference = CreateThreadRequest("pid1", "team1")
+
+      underTest.createThread(threadReference).futureValue mustBe Right(ipaasResponse)
+    }
+  }
+
   "updateStaffAccessDetails" must {
 
     val ipaasConnector = new IpaasConnectorAlgebra {

@@ -84,6 +84,32 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
     }
   }
 
+  "createThread" must {
+
+    "facilitate a call to Ipaas to create thread details" in {
+      val ipaasClientAlgebra = new IpaasClientAlgebra {
+        override def post[A: Tag](path: String, body: A)(using
+          hc:     HeaderCarrier,
+          writes: Writes[A]
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(successResponse))
+
+        override def put[A: Tag](path: String, body: A)(using
+          hc:     HeaderCarrier,
+          writes: Writes[A]
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to post method")
+
+        override def get(path: String)(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to put method")
+      }
+
+      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
+
+      val createThreadRequest = CreateThreadRequest("PID1", "TEAM1")
+
+      underTest.createThread(createThreadRequest).futureValue mustBe Right(successResponse)
+    }
+  }
+
   "createOrUpdateStaffAccess" must {
 
     "facilitate a call to IPaas to add/update Staff Access details" in {

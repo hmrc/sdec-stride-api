@@ -33,6 +33,10 @@ trait IpaasConnectorAlgebra {
     threadReference: ThreadReference
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
+  def createThread(
+    createThreadRequest: CreateThreadRequest
+  )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
+
   def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
     hc: HeaderCarrier
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]

@@ -65,4 +65,16 @@ class ThreadController @Inject() (
           ipaasService.getThreadDetails(validReference).withResponseHandling()
       }
     }
+
+  def createThread: Action[JsValue] =
+    authAction.async { request =>
+      given HeaderCarrier = hc(request)
+
+      request.bodyAs[CreateThreadRequest] match {
+        case Left(_) =>
+          Future.successful(BadRequest(Json.toJson(SdecErrorResponse("Incompatible payload sent"))))
+        case Right(createThreadRequest) =>
+          ipaasService.createThread(createThreadRequest).withResponseHandling()
+      }
+    }
 }

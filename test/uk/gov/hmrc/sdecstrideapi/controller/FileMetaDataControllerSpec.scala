@@ -23,10 +23,10 @@ import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import scala.concurrent.ExecutionContext.Implicits.global
 
 class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
-  
+
   lazy val iPaaSService = new IPaaSServiceStub()
   lazy val jwtValidator = new TokenValidatorStub(true)
-  lazy val authAction =
+  lazy val authAction   =
     new AuthenticatedActionBuilder(
       cc,
       jwtValidator,
@@ -34,11 +34,8 @@ class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpec
     )
 
   new FileMetaDataController(cc, authAction, iPaaSService)
-  
+
   "POST file meta-data" must {
-    "return 201 when a valid POST request is received" in {
-      
-      
-    }
+    "return 201 when a valid POST request is received" in {}
   }
 }
