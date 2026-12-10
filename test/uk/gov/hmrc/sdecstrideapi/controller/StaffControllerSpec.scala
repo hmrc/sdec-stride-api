@@ -57,17 +57,6 @@ class StaffControllerSpec
 
   val iPaaSStub = new IPaaSServiceStub()
 
-      override def getAllThreadsForUser(pid: String, team: String)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-        fail("Unexpected call to getAllThreadsForUser method")
-
-      override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-        Future.successful(ThreadFixtures.ipaasStaffAccessFound)
-    }
-
   private val controller = new StaffController(cc, authAction, iPaaSStub)
 
   val validStaffAccessDetailsJson: JsObject = Json.obj(
@@ -180,11 +169,11 @@ class StaffControllerSpec
     "return a 422 status code with the error message if ipaas returns a 422" in {
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
         override def getAllThreadsForUser(pid: String, team: String)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            fail("Unexpected call to getAllThreadsForUser method")
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to getAllThreadsForUser method")
 
-          override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+        override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
           hc: HeaderCarrier
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
@@ -206,11 +195,11 @@ class StaffControllerSpec
       val errorMessage = "This future should fail"
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
         override def getAllThreadsForUser(pid: String, team: String)(using
-            hc: HeaderCarrier
-          ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-            fail("Unexpected call to getAllThreadsForUser method")
+          hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to getAllThreadsForUser method")
 
-          override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+        override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
           hc: HeaderCarrier
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           Future.failed(new RuntimeException(errorMessage))

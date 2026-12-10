@@ -45,10 +45,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       fail("Unexpected call to createOrUpdateStaffAccess method")
-override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
-    }
+    override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+  }
 
   val underTest = new IpaasService(ipaasConnector)
 

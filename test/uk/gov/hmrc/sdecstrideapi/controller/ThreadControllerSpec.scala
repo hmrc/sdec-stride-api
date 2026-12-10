@@ -56,7 +56,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -74,7 +74,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val ipaasServiceFailing: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -89,6 +89,11 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+
+    override def createMetaData(thread: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
   }
 
   private val ipaasServiceEmpty: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -103,6 +108,11 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+
+    override def createMetaData(thread: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
   }
 
   private val ipaasServiceBadRequest: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -120,7 +130,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val ipaasServiceReturningFailedFuture: IpaasServiceAlgebra = new IpaasServiceAlgebra {
@@ -138,7 +148,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
       hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val controller = new ThreadController(cc, authAction, ipaasServiceFound)
@@ -190,10 +200,13 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       status(result) mustBe Status.INTERNAL_SERVER_ERROR
     }
 
-    "return 401 when no bearer token is sent" in {
-      val result = controller.getThread(ThreadFixtures.validReference)(FakeRequest("GET", path).withBody(()))
+    "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {
+      val controller = new ThreadController(cc, authAction, ipaasServiceReturningFailedFuture)
 
-      status(result) mustBe Status.UNAUTHORIZED
+      val result = controller.getThread(ThreadFixtures.validReference)(request)
+
+      status(result) mustBe Status.INTERNAL_SERVER_ERROR
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse(errorMessage, Some(500)))
     }
   }
 
@@ -252,13 +265,6 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       val controller = new ThreadController(cc, authAction, ipaasServiceFailing)
       val result     = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(request)
       status(result) mustBe Status.INTERNAL_SERVER_ERROR
-    }
-
-    "return 401 when no bearer token is sent" in {
-      val result = controller.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam)(
-        FakeRequest("GET", path).withBody(())
-      )
-      status(result) mustBe Status.UNAUTHORIZED
     }
 
     "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {

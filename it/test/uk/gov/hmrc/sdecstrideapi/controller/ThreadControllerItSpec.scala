@@ -39,16 +39,15 @@ import scala.util.{Success, Try}
 class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelper {
 
   private val jwtValidator = new TokenValidator {
-    override def validate(token: String): Try[JWTClaimsSet] = {
+    private val claimsSet: JWTClaimsSet = new JWTClaimsSet.Builder()
+      .subject("joe")
+      .expirationTime(new Date(1300819380 * 1000L))
+      .claim("http://example.com/is_root", true)
+      .build()
 
-      val claimsSet = new JWTClaimsSet.Builder()
-        .subject("joe")
-        .expirationTime(new Date(1300819380 * 1000L))
-        .claim("http://example.com/is_root", true)
-        .build()
+    override def validate(token: String): Try[JWTClaimsSet] = Success(claimsSet)
 
-      Success(claimsSet)
-    }
+    override def getClaims: JWTClaimsSet = claimsSet
   }
 
   lazy val app: Application =
