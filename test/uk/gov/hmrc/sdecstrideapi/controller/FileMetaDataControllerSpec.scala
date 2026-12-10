@@ -18,27 +18,63 @@ package uk.gov.hmrc.sdecstrideapi.controller
 
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
+import play.api.http.Status
+import play.api.libs.json.Json
+import play.api.test.FakeRequest
+import play.api.test.Helpers.*
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 
 import scala.concurrent.ExecutionContext.Implicits.global
 
 class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
-  
   lazy val iPaaSService = new IPaaSServiceStub()
   lazy val jwtValidator = new TokenValidatorStub(true)
-  lazy val authAction =
+  lazy val authAction   =
     new AuthenticatedActionBuilder(
       cc,
       jwtValidator,
       securityConfig
     )
 
-  new FileMetaDataController(cc, authAction, iPaaSService)
-  
+  lazy val threadId = "THREAD001"
+  lazy val url: String = s"/api/v1/thread/$threadId/file-meta-data"
+
+  val controller = new FileMetaDataController(cc, authAction, iPaaSService)
+
   "POST file meta-data" must {
-    "return 201 when a valid POST request is received" in {
-      
-      
+    "return CREATED when a valid POST request is received" in {
+      val metadata = Json.obj(
+        "filename"  -> "file.txt",
+        "filesize"  -> 1234456,
+        "filetype"  -> "text/txt",
+        "objectKey" -> "/uploads/{thread-ref}/file.txt",
+        "etag"      -> "4f8894d7eae7cc9c686872c5da5b3e98",
+        "s3Bucket"  -> "bucket123"
+      )
+
+      val postRequest = FakeRequest("POST", url)
+        .withHeaders("Content-Type" -> "application/json")
+        .withJsonBody(metadata)
+
+      val result = call(controller.postFileMetaData(threadId), postRequest)
+
+      status(result) mustBe Status.CREATED
+    }
+    "return BAD REQUEST when an invalid POST request is received" in {
+      val metadata = Json.obj(
+        "filename"  -> "file.txt",
+        "filesize"  -> 1234456,
+        "filetype"  -> "text/txt",
+        "objectKey" -> "/uploads/{thread-ref}/file.txt"
+      )
+
+      val postRequest = FakeRequest("POST", url)
+        .withHeaders("Content-Type" -> "application/json")
+        .withJsonBody(metadata)
+
+      val result = call(controller.postFileMetaData(threadId), postRequest)
+
+      status(result) mustBe Status.BAD_REQUEST
     }
   }
 }
