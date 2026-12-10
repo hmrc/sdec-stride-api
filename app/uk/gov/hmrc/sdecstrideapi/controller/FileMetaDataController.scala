@@ -19,23 +19,21 @@ package uk.gov.hmrc.sdecstrideapi.controller
 import jakarta.inject.{Inject, Singleton}
 import play.api.Logging
 import play.api.libs.json.JsValue
-import play.api.mvc.Action
-import play.api.mvc.ControllerComponents
+import play.api.mvc.{Action, ControllerComponents}
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
-import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
+import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilderAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.FileMetaData
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.*
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.*
 
-import scala.concurrent.ExecutionContext
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class FileMetaDataController @Inject() (
   cc:           ControllerComponents,
-  authAction:   AuthenticatedActionBuilder,
+  authAction:   AuthenticatedActionBuilderAlgebra,
   ipaasService: IpaasServiceAlgebra
 )(using ExecutionContext)
     extends BackendController(cc)
