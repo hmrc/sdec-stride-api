@@ -46,6 +46,15 @@ object ThreadFixtures {
     )
   )
 
+  val validFileMetaData: JsObject = Json.obj(
+    "filename"  -> "driving_licence",
+    "filesize"  -> 1024,
+    "filetype"  -> ".pdf",
+    "objectKey" -> "object001",
+    "etag"      -> "etag001",
+    "s3Bucket"  -> "bucket001"
+  )
+
   val ipaasThreadDetailsFound: Either[UpstreamErrorResponse, HttpResponse] = Right(
     HttpResponse(200, threadDetails.toString)
   )
