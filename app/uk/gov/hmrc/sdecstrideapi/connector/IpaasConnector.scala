@@ -20,7 +20,7 @@ import jakarta.inject.{Inject, Singleton}
 import play.api.Logging
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
-import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.FileMetaData
 import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, StaffAccessDetails, ThreadReference}
 
 import scala.concurrent.Future
@@ -37,7 +37,6 @@ trait IpaasConnectorAlgebra {
   def createOrUpdateStaffAccess(
     staffAccessDetails: StaffAccessDetails
   )(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]]
-
 
   def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
     hc: HeaderCarrier
