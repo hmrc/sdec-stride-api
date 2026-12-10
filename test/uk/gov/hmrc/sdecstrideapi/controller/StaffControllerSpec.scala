@@ -57,7 +57,11 @@ class StaffControllerSpec
 
   given Materializer = Materializer(system)
 
-  val iPaaSStub = new IPaaSServiceStub()
+  val iPaaSStub = new IPaaSServiceStub {
+    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      Future.successful(Right(HttpResponse(200)))
+      
+  }
 
   private val controller = new StaffController(cc, authAction, iPaaSStub)
 

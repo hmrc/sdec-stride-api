@@ -17,13 +17,14 @@
 package uk.gov.hmrc.sdecstrideapi.controller
 
 import com.nimbusds.jwt.JWTClaimsSet
+import org.scalatest.Assertions
 import play.api.mvc.ControllerComponents
 import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.config.SecurityConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.infrastructure.TokenValidator
-import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import java.time.Instant
@@ -32,7 +33,7 @@ import java.util.Date
 import scala.concurrent.Future
 import scala.util.{Failure, Success, Try}
 
-trait BaseSpecSupport {
+trait BaseSpecSupport extends Assertions {
 
   lazy val securityConfig: SecurityConfigAlgebra = new SecurityConfigAlgebra() {
     override val bypassSecurityCheck: Boolean = true
@@ -70,17 +71,22 @@ trait BaseSpecSupport {
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-      Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
+      fail("Unexpected call to getThreadDetails method")
+
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+      hc: HeaderCarrier
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to createThread method")
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-      Future.successful(ThreadFixtures.ipaasStaffAccessFound)
+      fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
       hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-      Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
+      fail("Unexpected call to createMetaData method")
   }
 
 }

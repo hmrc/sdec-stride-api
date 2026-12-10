@@ -36,7 +36,7 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
   "getThreadDetails" must {
     val ipaasConnector = new IpaasConnectorAlgebra {
       override def getThreadDetails(threadReference: ThreadReference)(using
-        hc: HeaderCarrier
+                                                                      hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
       override def createThread(createThreadRequest: CreateThreadRequest)(using
@@ -44,72 +44,73 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
       override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-        hc: HeaderCarrier
+                                                                                     hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         fail("Unexpected call to createOrUpdateStaffAccess method")
 
       override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
-    }
-
-  val underTest = new IpaasService(ipaasConnector)
-
-  "getThreadDetails" must {
-
-    "facilitate a call to Ipaas to get thread details" in {
-
-      val threadReference = ThreadReference("THREAD123456AA")
-
-      underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
-    }
-  }
-
-  "postCreateThread" must {
-    "facilitate a call to Ipaas to create a new thread" in {
-
-      val threadReference = CreateThreadRequest("pid1", "team1")
-
-      underTest.createThread(threadReference).futureValue mustBe Right(ipaasResponse)
-    }
-  }
-
-  "updateStaffAccessDetails" must {
-
-    val ipaasConnector = new IpaasConnectorAlgebra {
-      override def getThreadDetails(threadReference: ThreadReference)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
-
-      override def createThread(createThreadRequest: CreateThreadRequest)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-        fail("Unexpected call to createThread method")
-
-      override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-        hc: HeaderCarrier
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-        Future.successful(Right(ipaasResponse))
-
-      override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
-        hc: HeaderCarrier
+                                                                                 hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
     }
 
     val underTest = new IpaasService(ipaasConnector)
 
-    "facilitate a call to Ipaas to update staff access details" in {
+    "getThreadDetails" must {
 
-      val staffAccessDetails = StaffAccessDetails(
-        pid = "12345678",
-        fullName = "Test User",
-        emailAddress = "test.user@example.com",
-        defaultRole = SDEC_VCSO_FileExchange_User,
-        allRoles = List(SDEC_VCSO_FileExchange_User)
-      )
+      "facilitate a call to Ipaas to get thread details" in {
 
-      underTest.createOrUpdateStaffAccess(staffAccessDetails).futureValue mustBe Right(ipaasResponse)
+        val threadReference = ThreadReference("THREAD123456AA")
+
+        underTest.getThreadDetails(threadReference).futureValue mustBe Right(ipaasResponse)
+      }
     }
-  }
 
+    "postCreateThread" must {
+      "facilitate a call to Ipaas to create a new thread" in {
+
+        val threadReference = CreateThreadRequest("pid1", "team1")
+
+        underTest.createThread(threadReference).futureValue mustBe Right(ipaasResponse)
+      }
+    }
+
+    "updateStaffAccessDetails" must {
+
+      val ipaasConnector = new IpaasConnectorAlgebra {
+        override def getThreadDetails(threadReference: ThreadReference)(using
+                                                                        hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+
+        override def createThread(createThreadRequest: CreateThreadRequest)(using
+                                                                            hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to createThread method")
+
+        override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+                                                                                       hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          Future.successful(Right(ipaasResponse))
+
+        override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
+                                                                                   hc: HeaderCarrier
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+      }
+
+      val underTest = new IpaasService(ipaasConnector)
+
+      "facilitate a call to Ipaas to update staff access details" in {
+
+        val staffAccessDetails = StaffAccessDetails(
+          pid = "12345678",
+          fullName = "Test User",
+          emailAddress = "test.user@example.com",
+          defaultRole = SDEC_VCSO_FileExchange_User,
+          allRoles = List(SDEC_VCSO_FileExchange_User)
+        )
+
+        underTest.createOrUpdateStaffAccess(staffAccessDetails).futureValue mustBe Right(ipaasResponse)
+      }
+    }
+
+  }
 }
