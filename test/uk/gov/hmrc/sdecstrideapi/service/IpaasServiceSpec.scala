@@ -16,9 +16,11 @@
 
 package uk.gov.hmrc.sdecstrideapi.service
 
-import org.scalatest.concurrent.ScalaFutures.convertScalaFuture
+import org.scalatest.EitherValues
+import org.scalatest.concurrent.ScalaFutures
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
+import play.api.http.Status
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
@@ -26,7 +28,7 @@ import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, Thread
 
 import scala.concurrent.Future
 
-class IpaasServiceSpec extends AnyWordSpec with Matchers {
+class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with EitherValues {
 
   implicit val hc: HeaderCarrier = HeaderCarrier()
 
@@ -88,6 +90,43 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
       )
 
       underTest.createOrUpdateStaffAccess(staffAccessDetails).futureValue mustBe Right(ipaasResponse)
+    }
+  }
+
+  "createMetaData" must {
+    val ipaasConnector = new IpaasConnectorAlgebra {
+      override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+
+      override def getThreadDetails(threadReference: ThreadReference)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
+
+      override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+        val created = HttpResponse(201)
+        Future.successful(Right(created))
+    }
+
+    val sut = new IpaasService(ipaasConnector)
+    "return created when details are correct" in {
+      val metaData = FileMetaData(
+        filename = "file.txt",
+        filesize = 123456,
+        filetype = "text/txt",
+        objectKey = "/uploads/file.txt",
+        etag = "12345",
+        s3Bucket = "bucket"
+      )
+
+      val result = sut.createMetaData("threadid", metaData)
+
+      whenReady(result) { r =>
+        r.isRight mustBe true
+        r.value.status mustBe Status.CREATED
+      }
     }
   }
 

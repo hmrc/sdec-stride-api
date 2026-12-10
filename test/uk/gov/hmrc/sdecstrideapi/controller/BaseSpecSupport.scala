@@ -17,6 +17,8 @@
 package uk.gov.hmrc.sdecstrideapi.controller
 
 import com.nimbusds.jwt.JWTClaimsSet
+import org.apache.pekko.actor.ActorSystem
+import org.apache.pekko.stream.Materializer
 import play.api.mvc.ControllerComponents
 import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
@@ -33,6 +35,9 @@ import scala.concurrent.Future
 import scala.util.{Failure, Success, Try}
 
 trait BaseSpecSupport {
+  given system: ActorSystem = ActorSystem("test-system")
+
+  given Materializer = Materializer(system)
 
   lazy val securityConfig: SecurityConfigAlgebra = new SecurityConfigAlgebra() {
     override val bypassSecurityCheck: Boolean = true
