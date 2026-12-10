@@ -79,7 +79,8 @@ trait BaseSpecSupport {
       Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def createThread(createThreadRequest: CreateThreadRequest)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using

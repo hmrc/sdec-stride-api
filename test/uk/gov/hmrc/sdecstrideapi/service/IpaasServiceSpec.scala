@@ -138,6 +138,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
 
+      override def createThread(createThreadRequest: CreateThreadRequest)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
+
       override def getThreadDetails(threadReference: ThreadReference)(using
         hc: HeaderCarrier
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
