@@ -26,6 +26,7 @@ import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
 import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, StaffAccessDetails, ThreadReference}
 
+import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
 class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with EitherValues {

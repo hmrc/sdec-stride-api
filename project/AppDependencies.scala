@@ -3,8 +3,8 @@ import sbt.*
 
 object AppDependencies {
 
-  private val bootstrapVersion    = "10.8.0"
-  private val frontendPlayVersion = "13.16.0"
+  private val bootstrapVersion    = "10.9.0"
+  private val frontendPlayVersion = "13.18.0"
   private val playTestVersion     = "7.0.2"
   private val scalaTestVersion    = "3.2.20"
   private val logbackVersion      = "1.4.11"

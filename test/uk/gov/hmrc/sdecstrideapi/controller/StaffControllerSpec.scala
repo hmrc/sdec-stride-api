@@ -31,7 +31,8 @@ import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
-import scala.concurrent.Future
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.{ExecutionContext, Future}
 
 class StaffControllerSpec
     extends AnyWordSpec
@@ -162,7 +163,8 @@ class StaffControllerSpec
     "return a 422 status code with the error message if ipaas returns a 422" in {
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-          hc: HeaderCarrier
+          hc: HeaderCarrier,
+          ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
       }
@@ -183,7 +185,8 @@ class StaffControllerSpec
       val errorMessage = "This future should fail"
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-          hc: HeaderCarrier
+          hc: HeaderCarrier,
+          ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           Future.failed(new RuntimeException(errorMessage))
       }

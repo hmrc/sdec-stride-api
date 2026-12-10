@@ -31,7 +31,7 @@ import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Date
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success, Try}
 
 trait BaseSpecSupport {
@@ -73,17 +73,20 @@ trait BaseSpecSupport {
   class IPaaSServiceStub() extends IpaasServiceAlgebra {
 
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasStaffAccessFound)
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
   }
