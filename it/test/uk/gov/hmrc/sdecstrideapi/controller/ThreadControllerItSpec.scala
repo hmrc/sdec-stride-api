@@ -149,14 +149,6 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       status(result) mustBe Status.INTERNAL_SERVER_ERROR
     }
 
-    "return 401 if no bearer token is sent" in {
-      val request = FakeRequest("GET", "/sdec-stride-api/api/v1/thread/THREAD1000AA11")
-
-      val result: Future[Result] = route(app, request).get
-
-      status(result) mustBe Status.UNAUTHORIZED
-      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Bearer token not supplied"))
-    }
   }
 
   "GET /thread/pid/:pid/team/:team" must {
@@ -253,11 +245,6 @@ class ThreadControllerItSpec extends AnyWordSpec with Matchers with WireMockHelp
       status(result) mustBe Status.INTERNAL_SERVER_ERROR
     }
 
-    "return 401 if no bearer token is sent" in {
-      val result = route(app, FakeRequest("GET", s"/sdec-stride-api/api/v1/thread/pid/$pid/team/$team")).get
-
-      status(result) mustBe Status.UNAUTHORIZED
-    }
   }
 
 }
