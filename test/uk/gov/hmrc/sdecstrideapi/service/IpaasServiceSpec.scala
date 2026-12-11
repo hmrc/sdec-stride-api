@@ -121,6 +121,10 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         val created = HttpResponse(201)
         Future.successful(Right(created))
+
+      override def getAllThreadsForUser(pid: String, team: String)(using
+        hc: HeaderCarrier
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = ???
     }
 
     val sut = new IpaasService(ipaasConnector)

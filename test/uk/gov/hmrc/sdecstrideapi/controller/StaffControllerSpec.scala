@@ -163,7 +163,8 @@ class StaffControllerSpec
     "return a 422 status code with the error message if ipaas returns a 422" in {
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
         override def getAllThreadsForUser(pid: String, team: String)(using
-          hc: HeaderCarrier
+          hc: HeaderCarrier,
+          ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           fail("Unexpected call to getAllThreadsForUser method")
 
@@ -190,7 +191,8 @@ class StaffControllerSpec
       val errorMessage = "This future should fail"
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
         override def getAllThreadsForUser(pid: String, team: String)(using
-          hc: HeaderCarrier
+          hc: HeaderCarrier,
+          ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           fail("Unexpected call to getAllThreadsForUser method")
 

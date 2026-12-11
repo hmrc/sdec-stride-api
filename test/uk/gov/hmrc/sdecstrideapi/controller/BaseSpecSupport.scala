@@ -79,7 +79,8 @@ trait BaseSpecSupport {
       Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasSummariesFound)
 

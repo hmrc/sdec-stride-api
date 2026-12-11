@@ -31,7 +31,8 @@ trait IpaasServiceAlgebra {
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
   def getAllThreadsForUser(pid: String, team: String)(using
-    hc: HeaderCarrier
+    hc: HeaderCarrier,
+    ex: ExecutionContext
   ): Future[Either[UpstreamErrorResponse, HttpResponse]]
 
   def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
@@ -52,7 +53,8 @@ class IpaasService @Inject (ipaasConnector: IpaasConnectorAlgebra) extends Ipaas
     ipaasConnector.getThreadDetails(threadReference)
 
   def getAllThreadsForUser(pid: String, team: String)(using
-    hc: HeaderCarrier
+    hc: HeaderCarrier,
+    ex: ExecutionContext
   ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
 
     ipaasConnector.getAllThreadsForUser(pid, team)
