@@ -22,6 +22,7 @@ import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.libs.json.Writes
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
+import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.config.IpaasConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
 import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference}
@@ -115,4 +116,57 @@ class IpaasConnectorSpec extends AnyWordSpec with Matchers with ScalaFutures {
       underTest.createOrUpdateStaffAccess(staffAccessPutRequest).futureValue mustBe Right(successResponse)
     }
   }
+
+  "getAllThreadsForUser" must {
+
+    "facilitate a call to IPaaS to get thread details" in {
+      val ipaasClientAlgebra = new IpaasClientAlgebra {
+        override def post[A: Tag](path: String, body: A)(using
+          hc:     HeaderCarrier,
+          writes: Writes[A]
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to post method")
+
+        override def put[A: Tag](path: String, body: A)(using
+          hc:     HeaderCarrier,
+          writes: Writes[A]
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to put method")
+
+        override def get(path: String)(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          Future.successful(Right(successResponse))
+      }
+
+      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
+      underTest.getAllThreadsForUser(ThreadFixtures.validPid, ThreadFixtures.validTeam).futureValue mustBe Right(
+        successResponse
+      )
+    }
+  }
+
+  "createFileMetaData" must {
+
+    "facilitate a call to IPaaS to post file metadata" in {
+      val ipaasClientAlgebra = new IpaasClientAlgebra {
+        override def post[A: Tag](path: String, body: A)(using
+          hc:     HeaderCarrier,
+          writes: Writes[A]
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(successResponse))
+
+        override def put[A: Tag](path: String, body: A)(using
+          hc:     HeaderCarrier,
+          writes: Writes[A]
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to put method")
+
+        override def get(path: String)(using hc: HeaderCarrier): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to get method")
+      }
+
+      val underTest = new IpaasConnector(ipaasClientAlgebra, config = mockAppConfig)
+      underTest
+        .createFileMetaData(ThreadFixtures.validReference, ThreadFixtures.validFileMetaData)
+        .futureValue mustBe Right(
+        successResponse
+      )
+    }
+  }
+
 }

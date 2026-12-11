@@ -162,6 +162,12 @@ class StaffControllerSpec
 
     "return a 422 status code with the error message if ipaas returns a 422" in {
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
+        override def getAllThreadsForUser(pid: String, team: String)(using
+          hc: HeaderCarrier,
+          ex: ExecutionContext
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to getAllThreadsForUser method")
+
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
           hc: HeaderCarrier,
           ex: ExecutionContext
@@ -184,6 +190,12 @@ class StaffControllerSpec
     "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {
       val errorMessage = "This future should fail"
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
+        override def getAllThreadsForUser(pid: String, team: String)(using
+          hc: HeaderCarrier,
+          ex: ExecutionContext
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+          fail("Unexpected call to getAllThreadsForUser method")
+
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
           hc: HeaderCarrier,
           ex: ExecutionContext
