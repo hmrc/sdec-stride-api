@@ -14,24 +14,20 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.sdecstrideapi.controller
+package uk.gov.hmrc.sdecstrideapi.infrastructure
 
-import jakarta.inject.{Inject, Singleton}
-import play.api.mvc.{Action, ControllerComponents}
-import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
-import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
+import play.api.libs.json.JsValue
+import play.api.mvc.{Action, Result}
 
 import scala.concurrent.Future
 
-@Singleton()
-class StrideController @Inject() (
-  cc:         ControllerComponents,
-  authAction: AuthenticatedActionBuilder
-) extends BackendController(cc) {
+trait AuthenticatedActionBuilderAlgebra {
 
-  def getStrideUser: Action[Unit] =
-    authAction.asyncWithoutBody { _ =>
-      Future.successful(Ok(s"Hello customer"))
-    }
+  def asyncWithoutBody(
+    block: AuthenticatedRequest[Unit] => Future[Result]
+  ): Action[Unit]
 
+  def async(
+    block: AuthenticatedRequest[JsValue] => Future[Result]
+  ): Action[JsValue]
 }

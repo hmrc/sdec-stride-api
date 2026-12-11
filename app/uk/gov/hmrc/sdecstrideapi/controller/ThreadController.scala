@@ -49,8 +49,8 @@ class ThreadController @Inject() (
   cc:           ControllerComponents,
   authAction:   AuthenticatedActionBuilder,
   ipaasService: IpaasServiceAlgebra
-) extends BackendController(cc) {
-  private given ExecutionContext = cc.executionContext
+)(using ExecutionContext)
+    extends BackendController(cc) {
 
   def requestAccess: Action[AnyContent] = Action(Ok)
 

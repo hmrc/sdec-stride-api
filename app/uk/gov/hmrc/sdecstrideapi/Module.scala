@@ -19,7 +19,7 @@ package uk.gov.hmrc.sdecstrideapi
 import com.google.inject.AbstractModule
 import uk.gov.hmrc.sdecstrideapi.config.*
 import uk.gov.hmrc.sdecstrideapi.connector.{IpaasClient, IpaasClientAlgebra, IpaasConnector, IpaasConnectorAlgebra}
-import uk.gov.hmrc.sdecstrideapi.infrastructure.{JwtValidator, TokenValidator}
+import uk.gov.hmrc.sdecstrideapi.infrastructure.{AuthenticatedActionBuilder, AuthenticatedActionBuilderAlgebra, JwtValidator, TokenValidator}
 import uk.gov.hmrc.sdecstrideapi.service.{IpaasService, IpaasServiceAlgebra}
 
 import java.time.Clock
@@ -30,7 +30,9 @@ class Module extends AbstractModule {
     bind(classOf[AppConfigAlgebra]).to(classOf[AppConfig]).asEagerSingleton()
     bind(classOf[Clock]).toInstance(Clock.systemDefaultZone)
     bind(classOf[JwtConfigAlgebra]).to(classOf[GovOneJwtConfig])
+    bind(classOf[SecurityConfigAlgebra]).to(classOf[SecurityConfig])
     bind(classOf[TokenValidator]).to(classOf[JwtValidator])
+    bind(classOf[AuthenticatedActionBuilderAlgebra]).to(classOf[AuthenticatedActionBuilder])
     bind(classOf[IpaasConfigAlgebra]).to(classOf[IpaasConfig])
     bind(classOf[IpaasServiceAlgebra]).to(classOf[IpaasService])
     bind(classOf[IpaasConnectorAlgebra]).to(classOf[IpaasConnector])

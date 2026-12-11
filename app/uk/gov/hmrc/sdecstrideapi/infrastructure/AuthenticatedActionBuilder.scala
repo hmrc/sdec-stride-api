@@ -20,22 +20,25 @@ import com.nimbusds.jwt.JWTClaimsSet
 import jakarta.inject.{Inject, Singleton}
 import play.api.libs.json.{JsValue, Json}
 import play.api.mvc.*
+import uk.gov.hmrc.sdecstrideapi.config.SecurityConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 
 import scala.concurrent.Future
 
 @Singleton
 class AuthenticatedActionBuilder @Inject() (
-  cc:           ControllerComponents,
-  jwtValidator: TokenValidator
-) extends AbstractController(cc) {
+  cc:             ControllerComponents,
+  jwtValidator:   TokenValidator,
+  securityConfig: SecurityConfigAlgebra
+) extends AbstractController(cc)
+    with AuthenticatedActionBuilderAlgebra {
 
-  def asyncWithoutBody(
+  override def asyncWithoutBody(
     block: AuthenticatedRequest[Unit] => Future[Result]
   ): Action[Unit] =
     authenticated(cc.parsers.empty)(block)
 
-  def async(
+  override def async(
     block: AuthenticatedRequest[JsValue] => Future[Result]
   ): Action[JsValue] =
     authenticated(cc.parsers.tolerantJson)(block)
@@ -44,9 +47,13 @@ class AuthenticatedActionBuilder @Inject() (
     block: AuthenticatedRequest[A] => Future[Result]
   ): Action[A] =
     Action.async(parser) { request =>
-      validateRequest(request) match {
-        case Left(error)   => Future.successful(error)
-        case Right(claims) => block(new AuthenticatedRequest(claims, request))
+      if securityConfig.bypassSecurityCheck then {
+        block(new AuthenticatedRequest(jwtValidator.getClaims, request))
+      } else {
+        validateRequest(request) match {
+          case Left(error)   => Future.successful(error)
+          case Right(claims) => block(new AuthenticatedRequest(claims, request))
+        }
       }
     }
 
