@@ -30,14 +30,15 @@ class AuthenticatedActionBuilder @Inject() (
   cc:             ControllerComponents,
   jwtValidator:   TokenValidator,
   securityConfig: SecurityConfigAlgebra
-) extends AbstractController(cc) {
+) extends AbstractController(cc)
+    with AuthenticatedActionBuilderAlgebra {
 
-  def asyncWithoutBody(
+  override def asyncWithoutBody(
     block: AuthenticatedRequest[Unit] => Future[Result]
   ): Action[Unit] =
     authenticated(cc.parsers.empty)(block)
 
-  def async(
+  override def async(
     block: AuthenticatedRequest[JsValue] => Future[Result]
   ): Action[JsValue] =
     authenticated(cc.parsers.tolerantJson)(block)

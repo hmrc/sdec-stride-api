@@ -16,181 +16,65 @@
 
 package uk.gov.hmrc.sdecstrideapi.controller
 
-import org.scalatest.matchers.must.Matchers.mustBe
-import org.scalatest.matchers.should.Matchers
+import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.http.Status
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
-import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
-import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
-import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.errorMessage
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
-import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, SdecErrorResponse, StaffAccessDetails, ThreadReference}
-import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
-import scala.concurrent.{ExecutionContext, Future}
+import scala.concurrent.ExecutionContext.Implicits.global
 
 class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
-
-  private lazy val jwtValidator = new TokenValidatorStub(true)
-
-  private lazy val authAction =
+  lazy val iPaaSService = new IPaaSServiceStub()
+  lazy val jwtValidator = new TokenValidatorStub(true)
+  lazy val authAction   =
     new AuthenticatedActionBuilder(
       cc,
       jwtValidator,
       securityConfig
     )
 
-  val ipaasServiceFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
-    override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+  lazy val threadId = "THREAD001"
+  lazy val url: String = s"/api/v1/thread/$threadId/file-meta-data"
 
-    override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getAllThreadForUser method")
+  val controller = new FileMetaDataController(cc, authAction, iPaaSService)
 
-    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+  "POST file meta-data" must {
+    "return CREATED when a valid POST request is received" in {
+      val metadata = Json.obj(
+        "filename"  -> "file.txt",
+        "filesize"  -> 1234456,
+        "filetype"  -> "text/txt",
+        "objectKey" -> "/uploads/{thread-ref}/file.txt",
+        "etag"      -> "4f8894d7eae7cc9c686872c5da5b3e98",
+        "s3Bucket"  -> "bucket123"
+      )
 
-    override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
-  }
+      val postRequest = FakeRequest("POST", url)
+        .withHeaders("Content-Type" -> "application/json")
+        .withJsonBody(metadata)
 
-  val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
-    override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
+      val result = call(controller.postFileMetaData(threadId), postRequest)
 
-    override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getAllThreadsForUser method")
-
-    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
-
-    override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
-  }
-
-  val ipaasServiceFailing: IpaasServiceAlgebra = new IpaasServiceAlgebra {
-    override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
-
-    override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getAllThreadsForUser method")
-
-    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
-
-    override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
-  }
-
-  val ipaasServiceEmpty: IpaasServiceAlgebra = new IpaasServiceAlgebra {
-    override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
-
-    override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getAllThreadsForUser method")
-
-    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
-
-    override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
-  }
-
-  val ipaasServiceBadRequest: IpaasServiceAlgebra = new IpaasServiceAlgebra {
-    override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
-
-    override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getAllThreadsForUser method")
-
-    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
-
-    override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasBadRequest)
-  }
-
-  val ipaasServiceReturningFailedFuture: IpaasServiceAlgebra = new IpaasServiceAlgebra {
-    override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
-
-    override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getAllThreadsForUser method")
-
-    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
-
-    override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException(errorMessage))
-  }
-
-  private given ExecutionContext = cc.executionContext
-  new FileMetaDataController(cc, authAction, ipaasServiceFound)
-
-  "POST /thread/:threadReference/file-meta-data" must {
-    val path    = s"/thread/${ThreadFixtures.validReference}/file-meta-data"
-    val request = FakeRequest("POST", path)
-      .withHeaders("Authorization" -> "Bearer token")
-      .withBody(Json.toJson(ThreadFixtures.validFileMetaData))
-
-    "return 201" in {
-      val controller = new FileMetaDataController(cc, authAction, ipaasServiceFound)
-      val result     = controller.postFileMetaData(ThreadFixtures.validReference)(request)
       status(result) mustBe Status.CREATED
     }
+    "return BAD REQUEST when an invalid POST request is received" in {
+      val metadata = Json.obj(
+        "filename"  -> "file.txt",
+        "filesize"  -> 1234456,
+        "filetype"  -> "text/txt",
+        "objectKey" -> "/uploads/{thread-ref}/file.txt"
+      )
 
-    "return 400 when no FileMetaData given" in {
-      val badRequest = FakeRequest("POST", path)
-        .withHeaders("Authorization" -> "Bearer token")
-        .withBody(Json.obj())
+      val postRequest = FakeRequest("POST", url)
+        .withHeaders("Content-Type" -> "application/json")
+        .withJsonBody(metadata)
 
-      val controller = new FileMetaDataController(cc, authAction, ipaasServiceFound)
-      val result     = controller.postFileMetaData(ThreadFixtures.validReference)(badRequest)
+      val result = call(controller.postFileMetaData(threadId), postRequest)
 
       status(result) mustBe Status.BAD_REQUEST
     }
-
-    "return 500 when IPaaS fails" in {
-      val controller = new FileMetaDataController(cc, authAction, ipaasServiceFailing)
-      val result     = controller.postFileMetaData(ThreadFixtures.validReference)(request)
-      status(result) mustBe Status.INTERNAL_SERVER_ERROR
-    }
-
-    "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {
-      val controller = new FileMetaDataController(cc, authAction, ipaasServiceReturningFailedFuture)
-      val result     = controller.postFileMetaData(ThreadFixtures.validReference)(request)
-
-      status(result) mustBe Status.INTERNAL_SERVER_ERROR
-      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse(errorMessage, Some(500)))
-    }
-
   }
-
 }

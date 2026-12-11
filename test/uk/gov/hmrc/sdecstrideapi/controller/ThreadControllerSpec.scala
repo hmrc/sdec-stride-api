@@ -28,7 +28,8 @@ import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.{FileMetaData, SdecErrorResponse, StaffAccessDetails, ThreadReference}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
-import scala.concurrent.Future
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.{ExecutionContext, Future}
 
 class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
 
@@ -43,111 +44,135 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
   private val ipaasServiceFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasSummariesFound)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val ipaasServiceNotFound: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val ipaasServiceFailing: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
   }
 
   private val ipaasServiceEmpty: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNoSummaries)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
   }
 
   private val ipaasServiceBadRequest: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getThreadDetails method")
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasBadRequest)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 
   private val ipaasServiceReturningFailedFuture: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException(errorMessage))
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to getAllThreadsForUser method")
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createMetaData method")
   }
 

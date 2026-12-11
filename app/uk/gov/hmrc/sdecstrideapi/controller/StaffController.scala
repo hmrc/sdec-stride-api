@@ -27,14 +27,15 @@ import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.*
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.*
 
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton()
 class StaffController @Inject() (
   cc:           ControllerComponents,
   authAction:   AuthenticatedActionBuilder,
   ipaasService: IpaasServiceAlgebra
-) extends BackendController(cc) {
+)(using ExecutionContext)
+    extends BackendController(cc) {
 
   def createOrUpdateStaffAccess: Action[JsValue] =
     authAction.async { request =>

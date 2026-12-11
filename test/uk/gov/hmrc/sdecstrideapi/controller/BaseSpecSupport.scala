@@ -17,6 +17,8 @@
 package uk.gov.hmrc.sdecstrideapi.controller
 
 import com.nimbusds.jwt.JWTClaimsSet
+import org.apache.pekko.actor.ActorSystem
+import org.apache.pekko.stream.Materializer
 import play.api.mvc.ControllerComponents
 import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
@@ -29,10 +31,13 @@ import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Date
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 import scala.util.{Failure, Success, Try}
 
 trait BaseSpecSupport {
+  given system: ActorSystem = ActorSystem("test-system")
+
+  given Materializer = Materializer(system)
 
   lazy val securityConfig: SecurityConfigAlgebra = new SecurityConfigAlgebra() {
     override val bypassSecurityCheck: Boolean = true
@@ -68,7 +73,8 @@ trait BaseSpecSupport {
   class IPaaSServiceStub() extends IpaasServiceAlgebra {
 
     override def getThreadDetails(threadReference: ThreadReference)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
@@ -78,12 +84,14 @@ trait BaseSpecSupport {
       Future.successful(ThreadFixtures.ipaasSummariesFound)
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasStaffAccessFound)
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
   }
