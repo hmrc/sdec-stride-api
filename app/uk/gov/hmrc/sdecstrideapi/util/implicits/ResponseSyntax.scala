@@ -28,9 +28,10 @@ import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 
 object ResponseSyntax {
+  val logger = new RequestAwareLogger(this.getClass)
+
   extension (f: Future[Either[UpstreamErrorResponse, HttpResponse]]) {
     def withResponseHandling()(using headerCarrier: HeaderCarrier): Future[Result] =
-      val logger = new RequestAwareLogger(this.getClass)
       f.map {
         case Left(upstreamErrorResponse: UpstreamErrorResponse) =>
           upstreamErrorResponse.statusCode match {

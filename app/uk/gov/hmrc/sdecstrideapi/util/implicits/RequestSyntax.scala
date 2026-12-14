@@ -18,18 +18,22 @@ package uk.gov.hmrc.sdecstrideapi.util.implicits
 
 import play.api.libs.json.{JsError, JsSuccess, JsValue, Reads}
 import play.api.mvc.Request
+import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 
 object RequestSyntax {
+  val logger = new RequestAwareLogger(this.getClass)
 
   extension (request: Request[JsValue]) {
-    def bodyAs[B](using reads: Reads[B]): Either[List[String], B] =
+    def bodyAs[B](using hc: HeaderCarrier, reads: Reads[B]): Either[List[String], B] =
       request.body.validate[B] match {
         case JsSuccess(b, _) => Right(b)
         case JsError(errors) =>
           val errorMessages = errors.map { (path, validationErrors) =>
             s"${path.toString} Errors: ${validationErrors.mkString(",")}"
           }.toList
-          Left(errorMessages)
+          logger.error(errorMessages.mkString(","))
+          Left(List("Malformed Request"))
       }
   }
 }
