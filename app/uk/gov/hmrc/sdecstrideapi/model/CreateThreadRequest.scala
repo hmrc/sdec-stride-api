@@ -16,10 +16,19 @@
 
 package uk.gov.hmrc.sdecstrideapi.model
 
-import play.api.libs.json.{Json, OFormat}
+import play.api.libs.functional.syntax.toFunctionalBuilderOps
+import play.api.libs.json.{Json, OFormat, OWrites, Reads, __}
 
 final case class CreateThreadRequest(pid: String, team: String)
 
 object CreateThreadRequest {
-  given OFormat[CreateThreadRequest] = Json.format[CreateThreadRequest]
+
+  val reads: Reads[CreateThreadRequest] = (
+    (__ \ "pid").read[String](Reads.minLength[String](1)) and
+      (__ \ "team").read[String](Reads.minLength[String](1))
+  )(CreateThreadRequest.apply _)
+
+  val writes: OWrites[CreateThreadRequest] = Json.writes[CreateThreadRequest]
+
+  given OFormat[CreateThreadRequest] = OFormat(reads, writes)
 }

@@ -406,10 +406,30 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     }
 
     "return 400 when missing team field from json" in {
-      val missingPidRequestJson = Json.obj("pid" -> "PID1")
+      val missingTeamJson = Json.obj("pid" -> "PID1")
 
       val result = controller.createThread(
-        FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(missingPidRequestJson)
+        FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(missingTeamJson)
+      )
+
+      status(result) mustBe Status.BAD_REQUEST
+    }
+
+    "return 400 if pid is empty" in {
+      val emtpyPidJson = Json.obj("pid" -> "", "team" -> "TEAM1")
+
+      val result = controller.createThread(
+        FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(emtpyPidJson)
+      )
+
+      status(result) mustBe Status.BAD_REQUEST
+    }
+
+    "return 400 if team is empty" in {
+      val emptyTeamJson = Json.obj("pid" -> "", "team" -> "")
+
+      val result = controller.createThread(
+        FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(emptyTeamJson)
       )
 
       status(result) mustBe Status.BAD_REQUEST
