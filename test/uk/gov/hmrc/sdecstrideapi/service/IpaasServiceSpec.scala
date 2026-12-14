@@ -22,13 +22,14 @@ import org.scalatest.wordspec.AnyWordSpec
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
-import uk.gov.hmrc.sdecstrideapi.model.{StaffAccessDetails, ThreadReference, ThreadUpdate}
+import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, RequestedBy, StaffAccessDetails, ThreadReference, ThreadUpdate}
 
-import scala.concurrent.Future
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.{ExecutionContext, Future}
 
 class IpaasServiceSpec extends AnyWordSpec with Matchers {
 
-  implicit val hc: HeaderCarrier = HeaderCarrier()
+   given HeaderCarrier = HeaderCarrier()
 
   private val ipaasResponse = HttpResponse(200)
 
@@ -38,19 +39,20 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers {
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-                                                                                            hc: HeaderCarrier
+      hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def createThread(createThreadRequest: CreateThreadRequest)(using
-                                                                        hc: HeaderCarrier
+      hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-                                                                                            hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ec: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def getAllThreadsForUser(pid: String, team: String)(using
-                                                                 hc: HeaderCarrier
+      hc: HeaderCarrier
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(Right(ipaasResponse))
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
