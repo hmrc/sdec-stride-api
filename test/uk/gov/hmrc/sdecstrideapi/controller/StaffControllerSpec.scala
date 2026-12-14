@@ -198,7 +198,8 @@ class StaffControllerSpec
           fail("Unexpected call to getAllThreadsForUser method")
 
         override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-          hc: HeaderCarrier
+          hc: HeaderCarrier,
+          ec: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using

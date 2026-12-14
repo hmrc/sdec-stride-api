@@ -23,7 +23,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
-import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.errorMessage
+import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.*
 import uk.gov.hmrc.sdecstrideapi.config.SecurityConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, SdecErrorResponse, StaffAccessDetails, ThreadReference, ThreadUpdate}
@@ -55,7 +55,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-                                                                                            hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def getAllThreadsForUser(pid: String, team: String)(using
@@ -86,7 +87,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
 
     override def getAllThreadsForUser(pid: String, team: String)(using
@@ -122,7 +124,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasNotFound)
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
@@ -153,7 +156,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasServerError)
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
     def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
@@ -169,8 +173,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
   private val ipaasServiceReturningFailedFuture: IpaasServiceAlgebra = new IpaasServiceAlgebra {
     override def getThreadDetails(threadReference: ThreadReference)(using
-                                                                    hc: HeaderCarrier,
-                                                                    ex: ExecutionContext
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.failed(new RuntimeException(errorMessage))
 
     override def createThread(createThreadRequest: CreateThreadRequest)(using
@@ -179,7 +183,8 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-      hc: HeaderCarrier
+      hc: HeaderCarrier,
+      ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
     override def getAllThreadsForUser(pid: String, team: String)(using
@@ -214,6 +219,11 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
 
+    override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+      hc: HeaderCarrier,
+      ex: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
+
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier,
       ex: ExecutionContext
@@ -241,6 +251,11 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       hc: HeaderCarrier,
       ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
+
+    override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+      hc: HeaderCarrier,
+      ex: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier,
