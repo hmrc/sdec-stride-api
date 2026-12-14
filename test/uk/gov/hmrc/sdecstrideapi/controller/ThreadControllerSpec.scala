@@ -395,6 +395,26 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
       status(result) mustBe Status.UNAUTHORIZED
     }
 
+    "return 400 when missing pid field from json" in {
+      val missingPidRequestJson = Json.obj("team" -> "TEAM1")
+
+      val result = controller.createThread(
+        FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(missingPidRequestJson)
+      )
+
+      status(result) mustBe Status.BAD_REQUEST
+    }
+
+    "return 400 when missing team field from json" in {
+      val missingPidRequestJson = Json.obj("pid" -> "PID1")
+
+      val result = controller.createThread(
+        FakeRequest("GET", path).withHeaders("Authorization" -> "Bearer token").withBody(missingPidRequestJson)
+      )
+
+      status(result) mustBe Status.BAD_REQUEST
+    }
+
   }
 
   "GET /api/v1/thread/pid/:pid/team/:team" must {
