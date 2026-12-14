@@ -17,16 +17,14 @@
 package uk.gov.hmrc.sdecstrideapi.service
 
 import org.scalatest.EitherValues
-import org.scalatest.concurrent.Futures.whenReady
 import org.scalatest.concurrent.ScalaFutures
-import org.scalatest.concurrent.ScalaFutures.convertScalaFuture
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.http.Status
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
+import uk.gov.hmrc.sdecstrideapi.model.*
 import uk.gov.hmrc.sdecstrideapi.model.StaffAccessRole.SDEC_VCSO_FileExchange_User
-import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, RequestedBy, StaffAccessDetails, ThreadReference, ThreadUpdate}
 
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.{ExecutionContext, Future}
@@ -200,7 +198,8 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
       override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
         hc: HeaderCarrier,
         ec: ExecutionContext
-      ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createOrUpdateStaffAccess method")
+      ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+        fail("Unexpected call to createOrUpdateStaffAccess method")
 
       override def createThread(createThreadRequest: CreateThreadRequest)(using
         hc: HeaderCarrier,
@@ -208,9 +207,9 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to createThread method")
 
       override def updateThread(
-                                 threadReference: ThreadReference,
-                                 threadUpdate: ThreadUpdate
-                               )(using hc: HeaderCarrier, ec: ExecutionContext): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+        threadReference: ThreadReference,
+        threadUpdate:    ThreadUpdate
+      )(using hc: HeaderCarrier, ec: ExecutionContext): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         fail("Unexpected call to updateThread method")
 
       override def getThreadDetails(threadReference: ThreadReference)(using

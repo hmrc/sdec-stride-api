@@ -26,7 +26,7 @@ import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.*
 import uk.gov.hmrc.sdecstrideapi.config.SecurityConfigAlgebra
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
-import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, SdecErrorResponse, StaffAccessDetails, ThreadReference, ThreadUpdate}
+import uk.gov.hmrc.sdecstrideapi.model.*
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import scala.concurrent.ExecutionContext.Implicits.global

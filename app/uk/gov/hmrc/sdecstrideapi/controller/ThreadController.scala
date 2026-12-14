@@ -25,7 +25,6 @@ import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, SdecErrorResponse, ThreadReference, ThreadUpdate, WorkspaceQuery}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
-import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 import uk.gov.hmrc.sdecstrideapi.util.implicits.RequestSyntax.bodyAs
 import uk.gov.hmrc.sdecstrideapi.util.implicits.ResponseSyntax.withResponseHandling
 
@@ -37,7 +36,8 @@ class ThreadController @Inject() (
   authAction:   AuthenticatedActionBuilder,
   ipaasService: IpaasServiceAlgebra
 )(using ExecutionContext)
-    extends BackendController(cc) with Logging {
+    extends BackendController(cc)
+    with Logging {
 
   def requestAccess: Action[AnyContent] = Action(Ok)
 
