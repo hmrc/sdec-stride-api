@@ -550,7 +550,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     }
 
     "return a 400 if date provided is in the past" in {
-      val nowDate        = LocalDate.now().plus(1, ChronoUnit.DAYS)
+      val nowDate        = LocalDate.now().minus(1, ChronoUnit.DAYS)
       val dateInPastJson = Json.toJson(
         ThreadUpdate(
           firstName = Some("John"),
