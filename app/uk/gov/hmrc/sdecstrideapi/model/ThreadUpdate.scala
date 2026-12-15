@@ -28,6 +28,9 @@ object RequestedBy {
     Json
       .reads[RequestedBy]
       .filter(JsonValidationError("error.invalid.date"))(r => Try(LocalDate.of(r.year, r.month, r.day)).isSuccess)
+      .filter(JsonValidationError("error.date.in.past"))(r =>
+        Try(LocalDate.of(r.year, r.month, r.day)).map(date => date.isAfter(LocalDate.now())).getOrElse(false)
+      )
 
   given format: OFormat[RequestedBy] = OFormat(reads, Json.writes[RequestedBy])
 }
