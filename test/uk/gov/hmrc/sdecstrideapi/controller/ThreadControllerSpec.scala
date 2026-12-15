@@ -550,7 +550,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     }
 
     "return a 400 if date provided is in the past" in {
-      val nowDate        = LocalDate.now().minus(1, ChronoUnit.DAYS)
+      val nowDate        = LocalDate.now().plus(1, ChronoUnit.DAYS)
       val dateInPastJson = Json.toJson(
         ThreadUpdate(
           firstName = Some("John"),
@@ -564,7 +564,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
           requestedBy = RequestedBy(nowDate.getDayOfMonth, nowDate.getMonthValue, nowDate.getYear)
         )
       )
-      val controller = new ThreadController(cc, authAction, ipaasServiceReturningFailedFuture)
+      val controller = new ThreadController(cc, authAction, ipaasServiceGetDetailsFound)
       val request    = FakeRequest("PUT", path).withHeaders("Authorization" -> "Bearer token").withBody(dateInPastJson)
 
       val result = controller.updateThread(ThreadFixtures.validReference)(request)
