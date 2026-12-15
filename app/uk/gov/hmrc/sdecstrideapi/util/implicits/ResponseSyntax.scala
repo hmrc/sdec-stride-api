@@ -24,14 +24,13 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.model.SdecErrorResponse
 import uk.gov.hmrc.sdecstrideapi.util.RequestAwareLogger
 
-import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
+import scala.concurrent.{ExecutionContext, Future}
 
 object ResponseSyntax {
   val logger = new RequestAwareLogger(this.getClass)
 
   extension (f: Future[Either[UpstreamErrorResponse, HttpResponse]]) {
-    def withResponseHandling()(using headerCarrier: HeaderCarrier): Future[Result] =
+    def withResponseHandling()(using headerCarrier: HeaderCarrier, ec: ExecutionContext): Future[Result] =
       f.map {
         case Left(upstreamErrorResponse: UpstreamErrorResponse) =>
           upstreamErrorResponse.statusCode match {
