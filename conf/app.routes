@@ -1,7 +1,12 @@
 # microservice specific routes
-
+# ThreadController.scala routes
 POST        /api/v1/thread                                        uk.gov.hmrc.sdecstrideapi.controller.ThreadController.createThread
 GET         /api/v1/thread/:threadReference                       uk.gov.hmrc.sdecstrideapi.controller.ThreadController.getThread(threadReference: String)
-POST        /api/v1/thread/:threadReference/file-meta-data        uk.gov.hmrc.sdecstrideapi.controller.FileMetaDataController.postFileMetaData(threadReference: String)
-PUT         /api/v1/staff                                         uk.gov.hmrc.sdecstrideapi.controller.StaffController.createOrUpdateStaffAccess
+PUT         /api/v1/thread/:threadReference                       uk.gov.hmrc.sdecstrideapi.controller.ThreadController.updateThread(threadReference: String)
 GET         /api/v1/thread/pid/:pid/team/:team                    uk.gov.hmrc.sdecstrideapi.controller.ThreadController.getAllThreadsForUser(pid: String, team: String)
+
+# FileMetadatacontroller.scala routes
+POST        /api/v1/thread/:threadReference/file-meta-data        uk.gov.hmrc.sdecstrideapi.controller.FileMetaDataController.postFileMetaData(threadReference: String)
+
+# StaffController.scala routes
+PUT         /api/v1/staff                                         uk.gov.hmrc.sdecstrideapi.controller.StaffController.createOrUpdateStaffAccess

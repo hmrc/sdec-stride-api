@@ -28,7 +28,7 @@ import play.api.test.Helpers.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
-import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails}
+import uk.gov.hmrc.sdecstrideapi.model.{SdecErrorResponse, StaffAccessDetails, ThreadReference, ThreadUpdate}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
 
 import scala.concurrent.ExecutionContext.Implicits.global
@@ -173,6 +173,7 @@ class StaffControllerSpec
           ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           Future.successful(ThreadFixtures.ipaasUnprocessableEntity)
+
       }
 
       val controller = new StaffController(cc, authAction, unprocessableEntityIpaasService)
@@ -195,6 +196,11 @@ class StaffControllerSpec
           ex: ExecutionContext
         ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
           fail("Unexpected call to getAllThreadsForUser method")
+
+        override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+          hc: HeaderCarrier,
+          ec: ExecutionContext
+        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
 
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
           hc: HeaderCarrier,
