@@ -15,10 +15,11 @@
  */
 
 package uk.gov.hmrc.sdecstrideapi.controller
+import com.nimbusds.jose.shaded.gson.JsonObject
 import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.http.Status
-import play.api.libs.json.Json
+import play.api.libs.json.{JsObject, Json}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
@@ -329,7 +330,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
 
   }
 
-  "PUT /api/v1/thread/:threadReference" must {
+  "PATCH /api/v1/thread/:threadReference" must {
     val happyPathController = new ThreadController(
       cc,
       authAction,
@@ -351,13 +352,14 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
         None,
         None,
         None,
+        None,
         requestedItems = Nil,
         message = "Test",
         requestedBy = RequestedBy(nowDate.getDayOfMonth, nowDate.getMonthValue, nowDate.getYear)
       )
     )
     val path    = s"/api/v1/thread/${ThreadFixtures.validReference}"
-    val request = FakeRequest("PUT", path).withHeaders("Authorization" -> "Bearer token").withBody(validJsonBody)
+    val request = FakeRequest("PATCH", path).withHeaders("Authorization" -> "Bearer token").withBody(validJsonBody)
 
     "return 200 with the thread details when IPaaS finds the thread" in {
       val result = happyPathController.updateThread(ThreadFixtures.validReference)(request)
@@ -420,7 +422,7 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
     }
 
     "return a 400 if date provided is in the past" in {
-      val nowDate        = LocalDate.now().minus(1, ChronoUnit.DAYS)
+      val yesterdayDate  = LocalDate.now().minus(1, ChronoUnit.DAYS)
       val dateInPastJson = Json.toJson(
         ThreadUpdate(
           firstName = Some("John"),
@@ -429,12 +431,38 @@ class ThreadControllerSpec extends AnyWordSpec with Matchers with BaseSpecSuppor
           None,
           None,
           None,
+          None,
           requestedItems = Nil,
           message = "Test",
-          requestedBy = RequestedBy(nowDate.getDayOfMonth, nowDate.getMonthValue, nowDate.getYear)
+          requestedBy = RequestedBy(yesterdayDate.getDayOfMonth, yesterdayDate.getMonthValue, yesterdayDate.getYear)
         )
       )
-      val request = FakeRequest("PUT", path).withHeaders("Authorization" -> "Bearer token").withBody(dateInPastJson)
+      val request = FakeRequest("PATCH", path).withHeaders("Authorization" -> "Bearer token").withBody(dateInPastJson)
+
+      val result = happyPathController.updateThread(ThreadFixtures.validReference)(request)
+
+      status(result) mustBe Status.BAD_REQUEST
+      contentAsJson(result) mustBe Json.toJson(SdecErrorResponse("Invalid request body"))
+    }
+
+    "return a 400 if status field takes value other than RESOLVED or None" in {
+      val dateInPastJson = Json
+        .toJson(
+          ThreadUpdate(
+            firstName = Some("John"),
+            surname = Some("Tester"),
+            None,
+            None,
+            None,
+            None,
+            None,
+            requestedItems = Nil,
+            message = "Test",
+            requestedBy = RequestedBy(nowDate.getDayOfMonth, nowDate.getMonthValue, nowDate.getYear)
+          )
+        )
+        .as[JsObject] ++ Json.obj("status" -> "NOT_RESOLVED")
+      val request = FakeRequest("PATCH", path).withHeaders("Authorization" -> "Bearer token").withBody(dateInPastJson)
 
       val result = happyPathController.updateThread(ThreadFixtures.validReference)(request)
 

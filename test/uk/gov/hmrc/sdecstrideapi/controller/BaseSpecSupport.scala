@@ -113,8 +113,8 @@ trait BaseSpecSupport {
   class IPaaSConnectorStub() extends IpaasConnectorAlgebra with Assertions {
 
     override def getThreadDetails(threadReference: ThreadReference)(using
-                                                                    hc: HeaderCarrier,
-                                                                    ec: ExecutionContext
+      hc: HeaderCarrier,
+      ec: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       fail("Unexpected call to getThreadDetails method")
 
