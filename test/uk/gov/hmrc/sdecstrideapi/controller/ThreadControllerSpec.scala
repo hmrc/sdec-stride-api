@@ -14,9 +14,7 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.sdecstrideapi.controller
-import com.nimbusds.jose.shaded.gson.JsonObject
-import org.scalatest.matchers.must.Matchers
+package uk.gov.hmrc.sdecstrideapi.controllerimport org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.http.Status
 import play.api.libs.json.{JsObject, Json}
