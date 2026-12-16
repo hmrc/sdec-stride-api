@@ -39,7 +39,7 @@ class FileMetaDataController @Inject() (
     extends BackendController(cc)
     with Logging {
 
-  def postFileMetaData(threadReference: String): Action[JsValue] =
+  def createFileMetadata(threadReference: String): Action[JsValue] =
     authAction.async { request =>
       given HeaderCarrier = hc(request)
 

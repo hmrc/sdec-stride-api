@@ -22,12 +22,19 @@ import play.api.http.Status
 import play.api.libs.json.Json
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
+import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
+import uk.gov.hmrc.sdecstrideapi.model.FileMetaData
 
+import scala.concurrent.{ExecutionContext, Future}
 import scala.concurrent.ExecutionContext.Implicits.global
 
 class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
-  lazy val iPaaSService = new IPaaSServiceStub()
+  lazy val iPaaSService = new IPaaSServiceStub {
+    override def createMetaData(thread: String, metaData: FileMetaData)(using hc: HeaderCarrier, ex: ExecutionContext): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
+  }
   lazy val jwtValidator = new TokenValidatorStub(true)
   lazy val authAction   =
     new AuthenticatedActionBuilder(
@@ -56,7 +63,7 @@ class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpec
         .withHeaders("Content-Type" -> "application/json")
         .withJsonBody(metadata)
 
-      val result = call(controller.postFileMetaData(threadId), postRequest)
+      val result = call(controller.createFileMetadata(threadId), postRequest)
 
       status(result) mustBe Status.CREATED
     }
@@ -72,7 +79,7 @@ class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpec
         .withHeaders("Content-Type" -> "application/json")
         .withJsonBody(metadata)
 
-      val result = call(controller.postFileMetaData(threadId), postRequest)
+      val result = call(controller.createFileMetadata(threadId), postRequest)
 
       status(result) mustBe Status.BAD_REQUEST
     }

@@ -19,11 +19,13 @@ package uk.gov.hmrc.sdecstrideapi.controller
 import com.nimbusds.jwt.JWTClaimsSet
 import org.apache.pekko.actor.ActorSystem
 import org.apache.pekko.stream.Materializer
+import org.scalatest.Assertions
 import play.api.mvc.ControllerComponents
 import play.api.test.Helpers.stubControllerComponents
 import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.config.SecurityConfigAlgebra
+import uk.gov.hmrc.sdecstrideapi.connector.IpaasConnectorAlgebra
 import uk.gov.hmrc.sdecstrideapi.infrastructure.TokenValidator
 import uk.gov.hmrc.sdecstrideapi.model.{CreateThreadRequest, FileMetaData, StaffAccessDetails, ThreadReference, ThreadUpdate}
 import uk.gov.hmrc.sdecstrideapi.service.IpaasServiceAlgebra
@@ -70,41 +72,82 @@ trait BaseSpecSupport {
 
   }
 
-  class IPaaSServiceStub() extends IpaasServiceAlgebra {
+  class IPaaSServiceStub() extends IpaasServiceAlgebra with Assertions {
 
     override def getThreadDetails(threadReference: ThreadReference)(using
       hc: HeaderCarrier,
       ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-      Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
+      fail("Unexpected call to getThreadDetails method")
 
     override def getAllThreadsForUser(pid: String, team: String)(using
       hc: HeaderCarrier,
       ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-      Future.successful(ThreadFixtures.ipaasSummariesFound)
+      fail("Unexpected call to getAllThreadsForUser method")
 
     override def createThread(createThreadRequest: CreateThreadRequest)(using
       hc: HeaderCarrier,
       ex: ExecutionContext
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to createThread method")
 
     override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
       hc: HeaderCarrier,
       ec: ExecutionContext
-    ): Future[Either[UpstreamErrorResponse, HttpResponse]] = Future.successful(ThreadFixtures.ipaasThreadDetailsFound)
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to updateThread method")
 
     override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
       hc: HeaderCarrier,
       ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-      Future.successful(ThreadFixtures.ipaasStaffAccessFound)
+      fail("Unexpected call to createOrUpdateStaffAccess method")
 
     override def createMetaData(thread: String, metaData: FileMetaData)(using
       hc: HeaderCarrier,
       ex: ExecutionContext
     ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-      Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
+      fail("Unexpected call to createMetaData method")
+  }
+
+  class IPaaSConnectorStub() extends IpaasConnectorAlgebra with Assertions {
+
+    override def getThreadDetails(threadReference: ThreadReference)(using
+                                                                    hc: HeaderCarrier,
+                                                                    ex: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to getThreadDetails method")
+
+    override def getAllThreadsForUser(pid: String, team: String)(using
+                                                                 hc: HeaderCarrier,
+                                                                 ex: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to getAllThreadsForUser method")
+
+    override def createThread(createThreadRequest: CreateThreadRequest)(using
+                                                                        hc: HeaderCarrier,
+                                                                        ex: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to createThread method")
+
+    override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
+                                                                                            hc: HeaderCarrier,
+                                                                                            ec: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to updateThread method")
+
+    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
+                                                                                   hc: HeaderCarrier,
+                                                                                   ex: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to createOrUpdateStaffAccess method")
+
+    override def createFileMetaData(threadRef: String, metaData: FileMetaData)(using
+                                                                               hc: HeaderCarrier,
+                                                                               ec: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      fail("Unexpected call to createFileMetaData method")
   }
 
 }

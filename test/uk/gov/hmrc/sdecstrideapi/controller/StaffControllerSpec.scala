@@ -49,9 +49,12 @@ class StaffControllerSpec
       securityConfig
     )
 
-  val iPaaSStub = new IPaaSServiceStub()
+  val iPaaSService = new IPaaSServiceStub {
+    override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using hc: HeaderCarrier, ex: ExecutionContext): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+      Future.successful(ThreadFixtures.ipaasStaffAccessFound)
+  }
 
-  private val controller = new StaffController(cc, authAction, iPaaSStub)
+  private val controller = new StaffController(cc, authAction, iPaaSService)
 
   val validStaffAccessDetailsJson: JsObject = Json.obj(
     "pid"          -> "123456",
@@ -191,17 +194,6 @@ class StaffControllerSpec
     "return a 500 if the Future of the IpaasServiceAlgebra call fails" in {
       val errorMessage = "This future should fail"
       val unprocessableEntityIpaasService: IpaasServiceAlgebra = new IPaaSServiceStub() {
-        override def getAllThreadsForUser(pid: String, team: String)(using
-          hc: HeaderCarrier,
-          ex: ExecutionContext
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
-          fail("Unexpected call to getAllThreadsForUser method")
-
-        override def updateThread(threadReference: ThreadReference, threadUpdate: ThreadUpdate)(using
-          hc: HeaderCarrier,
-          ec: ExecutionContext
-        ): Future[Either[UpstreamErrorResponse, HttpResponse]] = fail("Unexpected call to updateThread method")
-
         override def createOrUpdateStaffAccess(staffAccessDetails: StaffAccessDetails)(using
           hc: HeaderCarrier,
           ex: ExecutionContext
