@@ -37,8 +37,8 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
   "getThreadDetails" must {
     val ipaasConnector = new IPaaSConnectorStub {
       override def getThreadDetails(threadReference: ThreadReference)(using
-        hc: HeaderCarrier,
-        ex: ExecutionContext
+                                                                      hc: HeaderCarrier,
+                                                                      ec: ExecutionContext
       ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
         Future.successful(Right(ipaasResponse))
     }
