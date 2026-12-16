@@ -27,12 +27,15 @@ import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.FileMetaData
 
-import scala.concurrent.{ExecutionContext, Future}
 import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.{ExecutionContext, Future}
 
 class FileMetaDataControllerSpec extends AnyWordSpec with Matchers with BaseSpecSupport {
-  lazy val iPaaSService = new IPaaSServiceStub {
-    override def createMetaData(thread: String, metaData: FileMetaData)(using hc: HeaderCarrier, ex: ExecutionContext): Future[Either[UpstreamErrorResponse, HttpResponse]] =
+  lazy val iPaaSService: IPaaSServiceStub = new IPaaSServiceStub {
+    override def createMetaData(thread: String, metaData: FileMetaData)(using
+      hc: HeaderCarrier,
+      ex: ExecutionContext
+    ): Future[Either[UpstreamErrorResponse, HttpResponse]] =
       Future.successful(ThreadFixtures.ipaasCreatedFileMetaData)
   }
   lazy val jwtValidator = new TokenValidatorStub(true)
