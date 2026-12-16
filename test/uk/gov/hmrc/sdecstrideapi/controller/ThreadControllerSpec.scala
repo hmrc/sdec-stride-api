@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.sdecstrideapi.controllerimport org.scalatest.matchers.must.Matchers
+package uk.gov.hmrc.sdecstrideapi.controllerimport
+
+import org.scalatest.matchers.must.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.http.Status
 import play.api.libs.json.{JsObject, Json}
@@ -24,6 +26,7 @@ import uk.gov.hmrc.http.{HeaderCarrier, HttpResponse, UpstreamErrorResponse}
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures
 import uk.gov.hmrc.sdecstrideapi.ThreadFixtures.*
 import uk.gov.hmrc.sdecstrideapi.config.SecurityConfigAlgebra
+import uk.gov.hmrc.sdecstrideapi.controller.{BaseSpecSupport, ThreadController}
 import uk.gov.hmrc.sdecstrideapi.infrastructure.AuthenticatedActionBuilder
 import uk.gov.hmrc.sdecstrideapi.model.*
 
