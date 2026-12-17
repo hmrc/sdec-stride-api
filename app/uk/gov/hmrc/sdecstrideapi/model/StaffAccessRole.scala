@@ -35,6 +35,6 @@ object StaffAccessRole {
           .getOrElse(JsError(s"Unknown Role: $str"))
       case _ => JsError(s"Invalid Role. Expected one of: ${StaffAccessRole.values.mkString(", ")}")
     },
-    Writes(color => JsString(color.toString))
+    Writes(staffAccessRole => JsString(staffAccessRole.toString))
   )
 }

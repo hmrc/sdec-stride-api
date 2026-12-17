@@ -98,7 +98,8 @@ class IpaasServiceSpec extends AnyWordSpec with Matchers with ScalaFutures with 
 
     "facilitate a call to Ipaas to update the thread" in {
       val threadReference = ThreadReference("THREAD123456AA")
-      val update = ThreadUpdate(None, None, None, None, None, None, List("Item A"), "Hello", RequestedBy(15, 3, 2025))
+      val update          =
+        ThreadUpdate(None, None, None, None, None, None, None, List("Item A"), "Hello", RequestedBy(15, 3, 2025))
 
       underTest.updateThread(threadReference, update).futureValue mustBe Right(ipaasResponse)
     }
